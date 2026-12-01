@@ -8,7 +8,8 @@ alias that appears wins, so "wide bar dips" beats "dips" and "close chin ups" be
 from dataclasses import dataclass, field
 from typing import Literal
 
-Group = Literal["push", "pull", "legs", "posterior", "core", "skill", "cardio", "climbing", "warmup"]
+# custom: one-off exercises, like a routine followed with someone else at a hotel gym (Sergio, 2026-11-30).
+Group = Literal["push", "pull", "legs", "posterior", "core", "skill", "cardio", "climbing", "warmup", "custom"]
 # How a set's weight is read:
 #   barbell   - the logged number is plates; the bar (barLb) is added for totals
 #   dumbbell  - weight per hand when "each" is written

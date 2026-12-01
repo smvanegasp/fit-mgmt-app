@@ -34,6 +34,9 @@ def test_rename_keeps_the_old_name_searchable(client: TestClient) -> None:
     assert names["dips"] == "Belt dips"
     assert client.patch("/api/exercises/dips", json={"name": "Bench press"}).status_code == 409
     assert client.patch("/api/exercises/dips", json={"group": "core"}).json()["group"] == "core"
+    # One-offs go to Custom (Sergio, 2026-11-30), at creation or later.
+    assert client.patch("/api/exercises/dips", json={"group": "custom"}).json()["group"] == "custom"
+    assert client.post("/api/exercises", json={"name": "Hotel circuit", "group": "custom"}).json()["group"] == "custom"
 
 
 def test_merge_moves_sessions_and_cues_then_hides_the_duplicate(client: TestClient) -> None:
