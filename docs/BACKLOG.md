@@ -38,7 +38,17 @@ are still Legs and Pull plan days until switched to Custom in the app (the agent
 
 ## Now (2026-11-30)
 
-Up to 17c (#70) merged; 17d open.
+Up to 17d (#71) merged; 17e open.
+
+## Stage 17e: harder streak tiers, clearer shields (`stage-17e-tiers-tips`, Sergio 2026-11-30)
+
+| Item | Done |
+|---|---|
+| The streak tiers harder, now that 5 shields a year keep a streak alive: Spark 8, Ember 16, Flame 32, Blaze 52, Inferno 104, Forged 3 years, Eternal 4 years. | `STREAK_TIERS` 8, 16, 32, 52, 104, 156, 208 (then every 52, as before); names and icons kept ("Forged" as it was). Sergio's 31 weeks: Ember (was Blaze), Flame next week. |
+| Make the shields clearer: the Jan 1 reset to 5 whatever is left, and the most a year can hold. | The three streak InfoTips (Train card, Progress phone and desktop): "You get 5 every Jan 1, replacing any left, and one more every 8 weeks it grows (about 11 a year at most)". Most in a year: 5 + 6 (52 weeks ÷ 8) = 11; 12 when the year starts 7 weeks into the next shield (the count toward it carries over Jan 1; Sergio chose to keep that). |
+
+Checked: frontend 101 tests, build, screenshots in a sample demo (the Tiers card light, the Train
+InfoTip dark). Not tested: Sergio's phone.
 
 ## Stage 17d: 5 shields a year (`stage-17d-five-shields`, Sergio 2026-11-30)
 

@@ -25,17 +25,19 @@ const week = (monday: string, n: number, type = "Push") => Array.from({ length: 
 const weeks = (count: number, n = 4) => Array.from({ length: count }, (_, i) => week(addDays(MONDAY, -7 * (count - i)), n)).flat();
 
 describe("streak milestones are the tiers", () => {
-  it("steps 4, 8, 16, 24, 32, 52, 104, then every 52", () => {
-    expect(STREAK_TIERS.map((t) => t.at)).toEqual([4, 8, 16, 24, 32, 52, 104]);
+  it("steps 8, 16, 32, 52, 104, 156, 208, then every 52", () => {
+    expect(STREAK_TIERS.map((t) => t.at)).toEqual([8, 16, 32, 52, 104, 156, 208]);
     expect(milestoneAt(9)).toBe(8);
     expect(nextMilestone(9)).toBe(16);
-    expect(nextMilestone(104)).toBe(156);
-    expect(milestoneAt(160)).toBe(156);
+    expect(milestoneAt(31)).toBe(16);
+    expect(nextMilestone(31)).toBe(32);
+    expect(nextMilestone(208)).toBe(260);
+    expect(milestoneAt(270)).toBe(260);
   });
 
   it("shows the band being climbed", () => {
     expect(milestoneBand(9)).toEqual({ filled: 1, total: 8, to: 16 });
-    expect(milestoneBand(0)).toEqual({ filled: 0, total: 4, to: 4 });
+    expect(milestoneBand(0)).toEqual({ filled: 0, total: 8, to: 8 });
   });
 
   it("fires once, for the milestone actually crossed", () => {
@@ -123,7 +125,7 @@ describe("shields", () => {
     const s = streakStatus([...weeks(7), ...week(MONDAY, 4)], addDays(MONDAY, 4));
     expect(s.current).toBe(8);
     expect(s.onMilestone).toBe(true);
-    expect(s.tier?.name).toBe("Ember");
-    expect(s.next.name).toBe("Flame");
+    expect(s.tier?.name).toBe("Spark");
+    expect(s.next.name).toBe("Ember");
   });
 });
