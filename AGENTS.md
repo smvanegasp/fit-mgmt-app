@@ -192,9 +192,9 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 17b | Custom as its own day category, last: dark teal on the heatmaps, in the legend (Progress, welcome page) and History's filters | #69 |
 | 17c | `custom` exercise group (one-offs), last everywhere; a Custom workout's picker opens on it | #70 |
 | 17d | 5 shields a year instead of 3 (Sergio's streak: 31 weeks, was 9) | #71 |
-| 17e | Harder streak tiers (Spark 8 ... Eternal 208 weeks); the shield InfoTips explain the Jan 1 reset and the yearly most | (open) |
+| 17e | Harder streak tiers (Spark 8 ... Eternal 208 weeks); the shield InfoTips explain the Jan 1 reset | #72, #73 |
 
-**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17e (harder streak tiers) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17f (shield InfoTip wording) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over

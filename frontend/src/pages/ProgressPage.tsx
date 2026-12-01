@@ -117,7 +117,7 @@ function YearConsistency({ days, today }: { days: ProgressDay[]; today: string }
         <div className="flex items-center gap-1 text-sm text-stone-500">
           week streak
           <InfoTip title="Streak">
-            4 training days in a week grow it, 2 keep it; fewer uses a shield. You get {YEAR_SHIELDS} every Jan 1, replacing any left, and one more every {SHIELD_EVERY} weeks it grows (about 11 a year at most).
+            4 training days in a week grow it, 2 keep it; fewer uses a shield. Every Jan 1 your shields reset to {YEAR_SHIELDS}, no matter how many you had, and you earn one more every {SHIELD_EVERY} weeks it grows.
           </InfoTip>
         </div>
         <dl className="mt-5 space-y-3 text-sm">
@@ -215,7 +215,7 @@ function Consistency({ days, today }: { days: ProgressDay[]; today: string }) {
           </div>
         </div>
         <InfoTip title="Streak">
-          4 training days in a week grow it, 2 keep it; fewer uses a shield. You get {YEAR_SHIELDS} every Jan 1, replacing any left, and one more every {SHIELD_EVERY} weeks it grows (about 11 a year at most). Tap a day to open it.
+          4 training days in a week grow it, 2 keep it; fewer uses a shield. Every Jan 1 your shields reset to {YEAR_SHIELDS}, no matter how many you had, and you earn one more every {SHIELD_EVERY} weeks it grows. Tap a day to open it.
         </InfoTip>
       </div>
       <div className="mt-3"><TypeLegend /></div>
