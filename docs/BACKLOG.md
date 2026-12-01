@@ -38,7 +38,21 @@ are still Legs and Pull plan days until switched to Custom in the app (the agent
 
 ## Now (2026-11-30)
 
-17a (#68), 17b (#69) and the Dependabot updates (#66, #67) merged; 17c open.
+Up to 17c (#70) merged; 17d open.
+
+## Stage 17d: 5 shields a year (`stage-17d-five-shields`, Sergio 2026-11-30)
+
+Sergio felt a 9-week streak didn't reflect 15 months of training and asked what it would take. Replaying
+the real log (read-only): 2026 had 26 growing, 14 held and 8 missed weeks, the misses in back-to-back
+breaks (3 in March, 2 in May, 2 in late August). With the 8-week earning kept, 3 or 4 a year still end
+the run (May 25, Aug 31); 5 or more keep it going since Sep 2025. Agreed on 5 (about two vacations and a
+sick week; 7+ or earning every 4 weeks would make a bad month free).
+
+| Item | Done |
+|---|---|
+| 5 shields each year instead of 3. | `YEAR_SHIELDS = 5` (`lib/progress.ts`); the InfoTips read it. Real log: current 31 weeks (was 9), longest 31 (was 12), 1 shield now, 1 more growing week to the next (and to the 32-week tier). |
+
+Checked: frontend 101 tests, build, the replay above. Not tested: Sergio's phone.
 
 ## Stage 17c: Custom exercises (`stage-17c-custom-exercises`, Sergio 2026-11-30)
 

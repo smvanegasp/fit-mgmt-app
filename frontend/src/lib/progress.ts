@@ -93,12 +93,13 @@ export function weekCounts(days: Day[]): Map<string, WeekCount> {
  * Shields (Sergio, 2026-11-20; every 8 weeks from 11-23, was 10): every SHIELD_EVERY weeks that grow
  * the streak earn one, and a shield covers one missed week (used up when the week ends). Held weeks
  * neither add nor earn; a missed week with no shield left ends the run.
- * Each year also starts with YEAR_SHIELDS (Sergio, 2026-11-24: room for vacations): the week that
- * holds Jan 1 resets the count to 3, whatever was left or earned, so they never pile up. The log's
- * first year starts with 3 too.
+ * Each year also starts with YEAR_SHIELDS (Sergio, 2026-11-24: room for vacations; 5 from 11-30,
+ * was 3: about two vacations and a sick week, and the real log's breaks no longer end the streak):
+ * the week that holds Jan 1 resets the count to 5, whatever was left or earned, so they never pile
+ * up. The log's first year starts with 5 too.
  */
 export const SHIELD_EVERY = 8;
-export const YEAR_SHIELDS = 3;
+export const YEAR_SHIELDS = 5;
 
 export interface StreakRun {
   /** Weeks that grew the streak, in a row (held and shielded weeks keep it alive). */

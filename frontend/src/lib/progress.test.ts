@@ -44,15 +44,15 @@ describe("streaks", () => {
 
   it("this week doesn't break the streak until it's over", () => {
     const days = [...week("2026-10-12", 4), ...week("2026-10-19", 4), ...week("2026-10-26", 1)];
-    expect(streaks(days, "2026-10-28")).toMatchObject({ current: 2, longest: 2, shields: 3 });
-    expect(streaks(days, "2026-11-03")).toMatchObject({ current: 2, shields: 2 });
+    expect(streaks(days, "2026-10-28")).toMatchObject({ current: 2, longest: 2, shields: 5 });
+    expect(streaks(days, "2026-11-03")).toMatchObject({ current: 2, shields: 4 });
   });
 
   it("a week under 2 days with no shield left ends it", () => {
-    // The year's 3 shields cover three missed weeks; the fourth ends the run.
-    const days = [...week("2026-09-07", 4), ...week("2026-10-12", 4)];
-    expect(streaks(days, "2026-10-18")).toMatchObject({ current: 1, longest: 1, shields: 0 });
-    expect(streaks([...week("2026-09-07", 4), ...week("2026-09-14", 1)], "2026-10-05")).toMatchObject({ current: 1, shields: 0 });
+    // The year's 5 shields cover five missed weeks; the sixth ends the run.
+    const days = [...week("2026-09-07", 4), ...week("2026-10-26", 4)];
+    expect(streaks(days, "2026-11-01")).toMatchObject({ current: 1, longest: 1, shields: 0 });
+    expect(streaks([...week("2026-09-07", 4), ...week("2026-09-14", 1)], "2026-10-19")).toMatchObject({ current: 1, shields: 0 });
     expect(streaks([], "2026-10-25")).toMatchObject({ current: 0, longest: 0 });
   });
 });
