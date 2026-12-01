@@ -7,6 +7,7 @@ import { useScreens } from "../components/Screens";
 import { WorkoutCard } from "../components/WorkoutCard";
 import { useExercises, useWorkouts } from "../hooks";
 import { WARM_UP } from "../lib/plan";
+import { CUSTOM } from "../lib/progress";
 import { fuzzyMatch } from "../lib/search";
 import { dayType } from "../lib/sets";
 import { friendlyDate, localIso } from "../lib/time";
@@ -42,8 +43,9 @@ function Workouts() {
   const today = localIso().slice(0, 10);
 
   const all = workouts.data ?? [];
-  // Mixed days (Upper, Lower, Full body) get a filter once there's one in the log.
-  const types = [...DAY_TYPES, ...MIXED.filter((k) => all.some((w) => dayType(w.label) === k))];
+  // Mixed days (Upper, Lower, Full body) and Custom (last: the least important) get a filter once
+  // there's one in the log.
+  const types = [...DAY_TYPES, ...[...MIXED, CUSTOM].filter((k) => all.some((w) => dayType(w.label) === k))];
   const shown = all.filter((w) => !type || dayType(w.label) === type);
   const months = groupByMonth(groupByWeek(shown, today), today);
   const first = all.at(-1)?.date;

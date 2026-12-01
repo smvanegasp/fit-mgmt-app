@@ -134,6 +134,8 @@ body::after {
   --chart-legs: #b07d1e;
   --chart-pull: #2a6fc9;
   --chart-cardio: #8a847e;
+  /* Custom workouts (away from the gym): dark teal, validated with the other day colors (2026-11-30). */
+  --chart-custom: #0f6b58;
   /* Upper, Lower and Full body days (plum; dataviz validator, all pairs, 2026-11-23). */
   --chart-mixed: #a0459a;
   /* Past targets in the progression ladders, behind the current one. */
@@ -180,6 +182,7 @@ body::after {
   --chart-legs: #bf8a2e;
   --chart-pull: #3a7fe6;
   --chart-cardio: #8a8a8a;
+  --chart-custom: #17735e;
   --chart-mixed: #a855a2;
   --glyph-faded: 0.4;
   --grain: 0.035;

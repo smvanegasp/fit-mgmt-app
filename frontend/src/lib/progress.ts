@@ -1,7 +1,8 @@
 import type { Step } from "../api";
 import { weekStart } from "./weeks";
 
-export const DAY_TYPES = ["Push", "Legs", "Pull", "Cardio"] as const;
+/** The day categories, in legend order; Custom last, the least important (Sergio, 2026-11-30). */
+export const DAY_TYPES = ["Push", "Legs", "Pull", "Cardio", "Custom"] as const;
 export type DayType = (typeof DAY_TYPES)[number];
 /** Mixed day kinds a plan can have (Sergio, 2026-11-23); they count as strength days. */
 export const MIXED = ["Upper", "Lower", "Full body"] as const;

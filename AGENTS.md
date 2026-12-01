@@ -116,6 +116,7 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
   **Custom workouts** (Sergio, 2026-11-27: a hotel gym on a work trip): started from "Custom workout"
   under the plan's days on Train, or switched on in a workout's edit page; `plan: "Custom"`, named
   "Custom", counted as a training day for the streak, skipped by the plan's cycle (the plan waits).
+  Its own category, last (stage 17b): dark teal `--chart-custom`, in the day legend and History's filters.
   **Tiers** (stage 13a, `lib/tiers.ts`, `components/Tiers.tsx`): streak tiers at 4, 8, 16, 24, 32, 52,
   104 weeks (then every 52) and workout tiers at 50, 100, 200, 300, 400, 500, 750, 1000 workouts (then
   every 250), each with a name and a Phosphor icon (brass when earned); the full ladders are a card on
@@ -184,10 +185,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 16a | Sheets go full screen while typing on a phone (the feedback sheet overlapped the clock and the tabs); links back to sergiovanegas.com/projects (welcome page, demo banner), new tab | #63 |
 | 16b | The Weight label alone (no "lbs plates + 45 bar"); the ±2.5 / ±5 step pill under the weight, between − and + | #64 |
 | 16c | Desktop feedback: the page behind a panel or sheet dimmed and blurred; Progress's Body weight title above its card, lined up with Last workouts | #65 |
-| 17a | Feedback: 3 shields each year (reset the week of Jan 1); Custom workouts (count for the streak, the plan waits); steppers − and + only; no screen chips in the feedback sheet | (open) |
+| 17a | Feedback: 3 shields each year (reset the week of Jan 1); Custom workouts (count for the streak, the plan waits); steppers − and + only; no screen chips in the feedback sheet | #68 |
+| 17b | Custom as its own day category, last: dark teal on the heatmaps, in the legend (Progress, welcome page) and History's filters | (open) |
 
-**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17a (the in-app feedback
-of 2026-11-24 to 11-27) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17b (Custom as its own category) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -214,7 +215,7 @@ or delete `SPACE#main` on AWS without Sergio's explicit OK** (section 6); test i
 
 **Next:** whatever Sergio asks for; open ideas are in [docs/BACKLOG.md](docs/BACKLOG.md). Load the `dataviz` skill
 before writing chart code. Visuals are plain SVG/HTML in `components/Progression.tsx` and `components/LineChart.tsx` (one series over time: crosshair, tooltip, arrow keys, table view; no chart
-library). Day-type colors are CSS variables in `index.css` (`--chart-push/legs/pull/cardio`),
+library). Day-type colors are CSS variables in `index.css` (`--chart-push/legs/pull/cardio/custom`, plus `--chart-mixed`),
 checked with the dataviz palette validator in both modes.
 
 **One home per thing (Sergio, 2026-10-30: "don't repeat yourself").** Each piece of information
