@@ -88,30 +88,30 @@ describe("this week", () => {
 });
 
 describe("shields", () => {
-  // Every year starts with 3 (YEAR_SHIELDS); these runs all sit in 2026.
+  // Every year starts with 5 (YEAR_SHIELDS); these runs all sit in 2026.
   it("earn one every 8 weeks that grow it; held weeks don't earn", () => {
-    expect(streaks(weeks(8), MONDAY)).toMatchObject({ current: 8, shields: 4, toShield: 8 });
-    expect(streaks([...weeks(7), ...week(MONDAY, 3)], addDays(MONDAY, 6))).toMatchObject({ current: 7, shields: 3, toShield: 1 });
+    expect(streaks(weeks(8), MONDAY)).toMatchObject({ current: 8, shields: 6, toShield: 8 });
+    expect(streaks([...weeks(7), ...week(MONDAY, 3)], addDays(MONDAY, 6))).toMatchObject({ current: 7, shields: 5, toShield: 1 });
   });
 
   it("a week under 2 days uses one up and keeps the streak", () => {
     const days = [...weeks(9).slice(0, 32), ...week(addDays(MONDAY, -7), 1)];
-    expect(streaks(days, MONDAY)).toMatchObject({ current: 8, shields: 3, shielded: [addDays(MONDAY, -7)] });
+    expect(streaks(days, MONDAY)).toMatchObject({ current: 8, shields: 5, shielded: [addDays(MONDAY, -7)] });
   });
 
   it("this week can't use a shield before it ends", () => {
-    expect(streaks(weeks(8), addDays(MONDAY, 6))).toMatchObject({ current: 8, shields: 4 });
+    expect(streaks(weeks(8), addDays(MONDAY, 6))).toMatchObject({ current: 8, shields: 6 });
   });
 
-  it("each year starts again with 3, dropping what was left over", () => {
-    // 16 growing weeks through late 2025 earn 2 on top of the 3; the week holding Jan 1 resets to 3.
+  it("each year starts again with 5, dropping what was left over", () => {
+    // 16 growing weeks through late 2025 earn 2 on top of the 5; the week holding Jan 1 resets to 5.
     const fall = Array.from({ length: 16 }, (_, i) => week(addDays("2025-09-08", 7 * i), 4)).flat();
-    expect(streaks(fall, "2025-12-28")).toMatchObject({ current: 16, shields: 5 });
-    expect(streaks(fall, "2025-12-29")).toMatchObject({ current: 16, shields: 3 });
-    // A year that used them all gets 3 back too.
+    expect(streaks(fall, "2025-12-28")).toMatchObject({ current: 16, shields: 7 });
+    expect(streaks(fall, "2025-12-29")).toMatchObject({ current: 16, shields: 5 });
+    // A year that used some gets back to 5 too.
     const missed = [...week("2025-11-03", 4), ...["2025-12-01", "2025-12-08", "2025-12-15", "2025-12-22"].flatMap((m) => week(m, 4))];
-    expect(streaks(missed, "2025-12-28")).toMatchObject({ current: 5, shields: 0 });
-    expect(streaks(missed, "2026-01-04")).toMatchObject({ current: 5, shields: 3 });
+    expect(streaks(missed, "2025-12-28")).toMatchObject({ current: 5, shields: 2 });
+    expect(streaks(missed, "2026-01-04")).toMatchObject({ current: 5, shields: 5 });
   });
 
   it("tells the congrats what happened", () => {

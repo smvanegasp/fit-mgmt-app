@@ -110,9 +110,9 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
   second "keeps", the fourth "grows"; weeks run Monday to Sunday), a ladder to the next streak tier, and
   the workouts count with its tier; links open Progress.
   **Shields** (Sergio, 2026-11-20; every 8 weeks since 11-23): every 8 weeks that grow the streak earn one,
-  and a week under 2 days uses one up instead of ending the streak. **Each year starts with 3**
-  (Sergio, 2026-11-24, for vacations): the week holding Jan 1 resets the count to 3, whatever was left,
-  so they never pile up; the log's first year started with 3 too (`YEAR_SHIELDS`).
+  and a week under 2 days uses one up instead of ending the streak. **Each year starts with 5**
+  (Sergio, 2026-11-24, for vacations; 5 since 11-30, was 3): the week holding Jan 1 resets the count to
+  5, whatever was left, so they never pile up; the log's first year started with 5 too (`YEAR_SHIELDS`).
   **Custom workouts** (Sergio, 2026-11-27: a hotel gym on a work trip): started from "Custom workout"
   under the plan's days on Train, or switched on in a workout's edit page; `plan: "Custom"`, named
   "Custom", counted as a training day for the streak, skipped by the plan's cycle (the plan waits).
@@ -190,9 +190,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 16c | Desktop feedback: the page behind a panel or sheet dimmed and blurred; Progress's Body weight title above its card, lined up with Last workouts | #65 |
 | 17a | Feedback: 3 shields each year (reset the week of Jan 1); Custom workouts (count for the streak, the plan waits); steppers − and + only; no screen chips in the feedback sheet | #68 |
 | 17b | Custom as its own day category, last: dark teal on the heatmaps, in the legend (Progress, welcome page) and History's filters | #69 |
-| 17c | `custom` exercise group (one-offs), last everywhere; a Custom workout's picker opens on it | (open) |
+| 17c | `custom` exercise group (one-offs), last everywhere; a Custom workout's picker opens on it | #70 |
+| 17d | 5 shields a year instead of 3 (Sergio's streak: 31 weeks, was 9) | (open) |
 
-**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17c (the Custom exercise group) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17d (5 shields a year) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
