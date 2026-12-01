@@ -24,9 +24,21 @@ Sergio merges.
 | 6c | `stage-6c-domain` | ACM for `gym.sergiovanegas.com`; Sergio adds 2 CNAMEs at Hostinger. | Site loads on the domain |
 | 7 | (no branch: data only) | `import_whatsapp.py --profile gym --table fit --space main`: dry run, then real. Verify counts and dates; guests see the history. PITR on before writing. | Sergio checks Progress on their phone |
 
-## Now
+## Stage 17b: Custom as its own category (`stage-17b-custom-category`, Sergio 2026-11-30)
 
-Everything up to 16c (#65) is merged. Open: 17a (four notes left in the app, 2026-11-24 to 11-27).
+Sergio: a separate category for Custom workouts, last in the list (the least important), in Progress's legend too.
+
+| Item | Done |
+|---|---|
+| Custom its own category, last. | `DAY_TYPES` ends with Custom, so the day legend (Progress phone and desktop, welcome page) lists Push, Legs, Pull, Cardio, Custom; History's filters add Custom last once there's one in the log. Its own color, dark teal (`--chart-custom`: #0f6b58 light, #17735e dark), instead of the mixed days' plum. Validated with the dataviz palette script in both modes against the other day colors: lightness, chroma, CVD separation (worst pair 8.2 light, 8.6 dark) and contrast pass; the one failure, gray Cardio vs ochre Legs on the normal-vision floor, was there before. |
+
+Checked: frontend 101 tests, build, screenshots in a sample demo with two Custom workouts (Progress
+phone light and desktop dark, History phone dark). Not tested: Sergio's phone. Nov 27 and Nov 29 on AWS
+are still Legs and Pull plan days until switched to Custom in the app (the agent's write was blocked).
+
+## Now (2026-11-30)
+
+17a (#68) merged; 17b open.
 
 ## Stage 17a: in-app feedback (`stage-17a-feedback`, 4 notes from Sergio, 2026-11-24 to 11-27)
 
@@ -35,7 +47,7 @@ Sergio: "Implement all of the feedback we have."
 | Feedback | Done |
 |---|---|
 | Shields: 8 growing weeks earn one; also 3 a year, given each Jan 1, reset to 3 (not piling up); recalculate the streak. | `YEAR_SHIELDS = 3` in `lib/progress.ts` `streaks`: the week that holds Jan 1 sets the count to 3 (dropping leftovers, refilling an empty one); the log's first year starts with 3; the 8-week earning is unchanged. A run no longer drops its shields when it ends (they're the year's). Real log replayed (read-only): current 9 weeks (same), longest 12 (was 10: the shields bridged the 2025 and March gaps), 1 shield now (2026's 3 went in March), 7 weeks to the next, back to 3 the week of Dec 28. InfoTips say "3 each year, plus one every 8 weeks it grows". |
-| The Nov 27 hotel-gym workout shouldn't count as the Legs · Deadlift day, but should count for the streak; on work trips there will be more of these. | **Custom workouts**: a "Custom workout" row under the plan's days on Train (starts with just the warm-up), and a "Custom workout" switch on a workout's edit page for ones already logged. `plan: "Custom"`, labeled "Custom" (`labels.CUSTOM`), plum like mixed days, a training day for the streak, skipped by the cycle so the plan waits where it was. Turned off, the workout is named by what it holds again. Nov 27 and Nov 29 on AWS are both such workouts (started from B-legs and B-pull): Sergio switches them in the app (or the agent does, with their OK). The warm-up no longer names a workout when nothing else matches (they read "Warm-up"). |
+| The Nov 27 hotel-gym workout shouldn't count as the Legs · Deadlift day, but should count for the streak; on work trips there will be more of these. | **Custom workouts**: a "Custom workout" row under the plan's days on Train (starts with just the warm-up), and a "Custom workout" switch on a workout's edit page for ones already logged. `plan: "Custom"`, labeled "Custom" (`labels.CUSTOM`), its own category (17b), a training day for the streak, skipped by the cycle so the plan waits where it was. Turned off, the workout is named by what it holds again. Nov 27 and Nov 29 on AWS are both such workouts (started from B-legs and B-pull): Sergio switches them in the app (or the agent does, with their OK). The warm-up no longer names a workout when nothing else matches (they read "Warm-up"). |
 | Don't let weights and reps be typed with the keyboard; just + and -. | The stepper number is display-only (`<output>`); body weight and a run's distance keep typing (`typeable`), since those jump far. |
 | Remove the feedback categories. | The screen chips are gone; the last screen still goes along with the note unseen. |
 
