@@ -38,7 +38,18 @@ are still Legs and Pull plan days until switched to Custom in the app (the agent
 
 ## Now (2026-11-30)
 
-17a (#68) merged; 17b open.
+17a (#68), 17b (#69) and the Dependabot updates (#66, #67) merged; 17c open.
+
+## Stage 17c: Custom exercises (`stage-17c-custom-exercises`, Sergio 2026-11-30)
+
+Sergio: the exercise categories had no Custom; the Paula exercises are one-offs and belong there.
+
+| Item | Done |
+|---|---|
+| A Custom exercise category for one-offs. | New group `custom` (`catalog.Group`, `api.ts`), last in the picker's chips, the create form, History's Exercises list and the exercise page's category; teal like Custom days. A Custom workout's picker opens on the Custom tab (once it has no usual exercises left), its chip scrolled into sight, and an exercise created there defaults to Custom. On AWS, Paula Leg Training is still `legs` and Paula Upper Body `push`: Sergio moves them on each exercise page (Category). |
+
+Checked: backend 128 and frontend 101 tests, build, the picker in a Custom workout in a sample demo
+(light and dark; discarded). Not tested: Sergio's phone.
 
 ## Stage 17a: in-app feedback (`stage-17a-feedback`, 4 notes from Sergio, 2026-11-24 to 11-27)
 

@@ -113,7 +113,7 @@ function Workouts() {
 
 // ------------------------------------------------------------------ exercises
 
-const ORDER: Group[] = ["push", "pull", "climbing", "legs", "posterior", "core", "skill", "cardio"];
+const ORDER: Group[] = ["push", "pull", "climbing", "legs", "posterior", "core", "skill", "cardio", "custom"];
 
 
 function Exercises() {

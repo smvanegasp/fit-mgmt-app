@@ -26,6 +26,7 @@ export function groupColor(group: Group | undefined): string {
   if (group === "legs" || group === "posterior") return TYPE_COLOR.Legs;
   if (group === "pull" || group === "climbing" || group === "skill") return TYPE_COLOR.Pull;
   if (group === "cardio") return TYPE_COLOR.Cardio;
+  if (group === "custom") return TYPE_COLOR.Custom;
   return TYPE_COLOR.Push;
 }
 

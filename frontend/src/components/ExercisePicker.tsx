@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { Exercise, Group, Load } from "../api";
 import { useCreateExercise, useExercises, useSessionTypes, useWorkouts } from "../hooks";
 import { WARM_UP, usualFor } from "../lib/plan";
+import { CUSTOM } from "../lib/progress";
 import { fuzzyMatch } from "../lib/search";
 import { friendlyDate } from "../lib/time";
 import { Screen } from "./Screen";
@@ -15,11 +16,13 @@ const CATEGORIES: { id: string; label: string; groups: Group[] }[] = [
   { id: "legs", label: "Legs", groups: ["legs", "posterior"] },
   { id: "core", label: "Core", groups: ["core", "skill"] },
   { id: "cardio", label: "Cardio", groups: ["cardio"] },
+  // One-offs (Sergio, 2026-11-30): last, the least important.
+  { id: "custom", label: "Custom", groups: ["custom"] },
 ];
 
 export const GROUP_NAMES: Record<Group, string> = {
   push: "Push", pull: "Pull", legs: "Legs", posterior: "Legs", core: "Core",
-  skill: "Core", cardio: "Cardio", climbing: "Pull", warmup: "Warm-up",
+  skill: "Core", cardio: "Cardio", climbing: "Pull", warmup: "Warm-up", custom: "Custom",
 };
 
 const LOAD_NAMES: Record<Load, string> = {
@@ -57,7 +60,8 @@ export function ExercisePicker({ onPick, onClose, inWorkout, plan, title = "Add 
   const usualLeft = usual.filter((id) => !inWorkout.includes(id) && byId.has(id));
   // Opens on the day's usual exercises, even when they arrive after the sheet opened.
   const [chosen, setTab] = useState<string | null>(null);
-  const tab = chosen ?? (usualLeft.length > 0 ? "usual" : "recent");
+  // A Custom workout without usual exercises yet opens on the Custom one-offs.
+  const tab = chosen ?? (usualLeft.length > 0 ? "usual" : plan === CUSTOM ? "custom" : "recent");
 
   const list = useMemo(() => {
     if (query.trim()) return all.filter((e) => fuzzyMatch(query, e.name, ...e.aliases));
@@ -78,7 +82,7 @@ export function ExercisePicker({ onPick, onClose, inWorkout, plan, title = "Add 
   if (creating) {
     return (
       <Screen title="New exercise" onBack={onClose}>
-        <CreateExercise name={query} onCreated={onPick} onCancel={() => setCreating(false)} />
+        <CreateExercise name={query} group={plan === CUSTOM ? "custom" : "push"} onCreated={onPick} onCancel={() => setCreating(false)} />
       </Screen>
     );
   }
@@ -107,6 +111,8 @@ export function ExercisePicker({ onPick, onClose, inWorkout, plan, title = "Add 
               type="button"
               role="tab"
               aria-selected={tab === t.id}
+              // The chosen chip in sight, even when it's the last one (Custom).
+              ref={tab === t.id ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
               onClick={() => setTab(t.id)}
               className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap ${
                 tab === t.id ? "bg-blue-600 text-white" : "bg-stone-100 text-stone-700"
@@ -158,10 +164,12 @@ export function ExercisePicker({ onPick, onClose, inWorkout, plan, title = "Add 
   );
 }
 
-function CreateExercise({ name: initial, onCreated, onCancel }: { name: string; onCreated: (e: Exercise) => void; onCancel: () => void }) {
+function CreateExercise({ name: initial, group: initialGroup, onCreated, onCancel }: {
+  name: string; group: Group; onCreated: (e: Exercise) => void; onCancel: () => void;
+}) {
   const create = useCreateExercise();
   const [name, setName] = useState(initial.trim());
-  const [group, setGroup] = useState<Group>("push");
+  const [group, setGroup] = useState<Group>(initialGroup);
   const [load, setLoad] = useState<Load>("machine");
   // What Sergio is aiming for (2026-11-23): heavy for barbell and weighted lifts, reps for the rest,
   // until they pick.

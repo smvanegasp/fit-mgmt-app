@@ -117,6 +117,9 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
   under the plan's days on Train, or switched on in a workout's edit page; `plan: "Custom"`, named
   "Custom", counted as a training day for the streak, skipped by the plan's cycle (the plan waits).
   Its own category, last (stage 17b): dark teal `--chart-custom`, in the day legend and History's filters.
+  One-off exercises (like a routine followed with someone else) have the exercise group `custom`
+  (stage 17c), last in the picker, History's Exercises and the exercise page's category; a Custom
+  workout's picker opens on it and new exercises there default to it.
   **Tiers** (stage 13a, `lib/tiers.ts`, `components/Tiers.tsx`): streak tiers at 4, 8, 16, 24, 32, 52,
   104 weeks (then every 52) and workout tiers at 50, 100, 200, 300, 400, 500, 750, 1000 workouts (then
   every 250), each with a name and a Phosphor icon (brass when earned); the full ladders are a card on
@@ -186,9 +189,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 16b | The Weight label alone (no "lbs plates + 45 bar"); the ±2.5 / ±5 step pill under the weight, between − and + | #64 |
 | 16c | Desktop feedback: the page behind a panel or sheet dimmed and blurred; Progress's Body weight title above its card, lined up with Last workouts | #65 |
 | 17a | Feedback: 3 shields each year (reset the week of Jan 1); Custom workouts (count for the streak, the plan waits); steppers − and + only; no screen chips in the feedback sheet | #68 |
-| 17b | Custom as its own day category, last: dark teal on the heatmaps, in the legend (Progress, welcome page) and History's filters | (open) |
+| 17b | Custom as its own day category, last: dark teal on the heatmaps, in the legend (Progress, welcome page) and History's filters | #69 |
+| 17c | `custom` exercise group (one-offs), last everywhere; a Custom workout's picker opens on it | (open) |
 
-**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17b (Custom as its own category) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17c (the Custom exercise group) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -318,7 +322,7 @@ frontend/
   theirs (Squat, Deadlift, Front lever, Climb, Run) and map to today's types via `day_type`.
 - `pk = SPACE#main` is Sergio's log; `SPACE#sb-<unixExpiry>-<hex>` is a guest sandbox (stage 5a;
   rows carry `ttl`).
-- **`EXERCISE#<id>`**: `name` (English), `group` (push, pull, legs, core, cardio, climbing, warmup: the warm-up only, a stage of every workout, left out of exercise lists; the old
+- **`EXERCISE#<id>`**: `name` (English), `group` (push, pull, legs, core, cardio, climbing, custom: one-offs, warmup: the warm-up only, a stage of every workout, left out of exercise lists; the old
   `posterior` and `skill` values still exist in the type and display as Legs and Core), `load`, `measure` (reps, seconds, run, climb), `barLb`, `aliases`, `source`
   (`catalog` from `app/catalog.py`, later `app` for ones Sergio creates).
 - **`WORKOUT#<yyyy-mm-dd>#<id>`**: **one per day** (Sergio, 2026-10-30): a second session the same day

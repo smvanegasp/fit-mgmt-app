@@ -151,7 +151,7 @@ function monthYear(day: string): string {
 }
 
 
-const GROUPS: Group[] = ["push", "pull", "legs", "core", "cardio"];
+const GROUPS: Group[] = ["push", "pull", "legs", "core", "cardio", "custom"];
 
 export const STYLES = [
   { id: "heavy", label: "Heavy", ladder: "3x2 → 5x5" },
