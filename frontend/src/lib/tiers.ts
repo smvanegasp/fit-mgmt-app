@@ -14,15 +14,16 @@ export type TierIcon =
   | "Sparkle" | "Fire" | "Flame" | "Sun" | "Meteor" | "Hammer" | "Infinity"
   | "Barbell" | "Medal" | "MedalMilitary" | "Trophy" | "Crown" | "Diamond" | "Mountains" | "ShootingStar";
 
-/** Weeks of streak: quick first steps, then a year and two. Every 52 weeks after that. */
+/** Weeks of streak (Sergio, 2026-11-30: harder, with 5 shields a year a streak lasts): 8 and 16
+ * weeks, 32, then one to four years. Every 52 weeks after that. */
 export const STREAK_TIERS: Tier[] = [
-  { at: 4, name: "Spark", icon: "Sparkle" },
-  { at: 8, name: "Ember", icon: "Fire" },
-  { at: 16, name: "Flame", icon: "Flame" },
-  { at: 24, name: "Blaze", icon: "Sun" },
-  { at: 32, name: "Inferno", icon: "Meteor" },
-  { at: 52, name: "Forged", icon: "Hammer" },
-  { at: 104, name: "Eternal", icon: "Infinity" },
+  { at: 8, name: "Spark", icon: "Sparkle" },
+  { at: 16, name: "Ember", icon: "Fire" },
+  { at: 32, name: "Flame", icon: "Flame" },
+  { at: 52, name: "Blaze", icon: "Sun" },
+  { at: 104, name: "Inferno", icon: "Meteor" },
+  { at: 156, name: "Forged", icon: "Hammer" },
+  { at: 208, name: "Eternal", icon: "Infinity" },
 ];
 
 /** Workouts logged, ever (Sergio's own steps: 50, 100, then every 100; further out, wider). Every

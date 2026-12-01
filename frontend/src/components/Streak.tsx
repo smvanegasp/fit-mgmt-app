@@ -111,7 +111,7 @@ export function StreakCard({ days, today }: { days: Day[]; today: string }) {
           <span className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-stone-700 uppercase">
             <Fire size={14} weight="fill" className="shrink-0 text-blue-600" aria-hidden /> week streak
             <InfoTip title="Streak">
-              4 training days in a week grow it, 2 keep it. Fewer uses a shield: {YEAR_SHIELDS} each year, plus one every {SHIELD_EVERY} weeks it grows.
+              4 training days in a week grow it, 2 keep it; fewer uses a shield. You get {YEAR_SHIELDS} every Jan 1, replacing any left, and one more every {SHIELD_EVERY} weeks it grows (about 11 a year at most).
             </InfoTip>
           </span>
           <span className="flex items-center gap-1 text-xs text-stone-500 tabular-nums">
