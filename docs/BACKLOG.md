@@ -38,7 +38,7 @@ are still Legs and Pull plan days until switched to Custom in the app (the agent
 
 ## Now (2026-11-30)
 
-Up to 17d (#71) merged; 17e open.
+Up to 17e (#72) merged; 17f (InfoTip wording) open.
 
 ## Stage 17e: harder streak tiers, clearer shields (`stage-17e-tiers-tips`, Sergio 2026-11-30)
 
@@ -49,6 +49,9 @@ Up to 17d (#71) merged; 17e open.
 
 Checked: frontend 101 tests, build, screenshots in a sample demo (the Tiers card light, the Train
 InfoTip dark). Not tested: Sergio's phone.
+
+Follow-up (`stage-17f-shield-tip`): the InfoTips drop "about 11 a year at most" and say "Every Jan 1 your
+shields reset to 5, no matter how many you had, and you earn one more every 8 weeks it grows".
 
 ## Stage 17d: 5 shields a year (`stage-17d-five-shields`, Sergio 2026-11-30)
 
