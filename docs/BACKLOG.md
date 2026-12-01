@@ -26,8 +26,23 @@ Sergio merges.
 
 ## Now
 
-Stages 11a to 12b (#42-#48) are merged. Open: 12c (seven notes left in the app on 2026-11-23: plan
-editor, tab tops, delete a workout, the picker as a page, shorter info pop-ups, the welcome note's years).
+Everything up to 16c (#65) is merged. Open: 17a (four notes left in the app, 2026-11-24 to 11-27).
+
+## Stage 17a: in-app feedback (`stage-17a-feedback`, 4 notes from Sergio, 2026-11-24 to 11-27)
+
+Sergio: "Implement all of the feedback we have."
+
+| Feedback | Done |
+|---|---|
+| Shields: 8 growing weeks earn one; also 3 a year, given each Jan 1, reset to 3 (not piling up); recalculate the streak. | `YEAR_SHIELDS = 3` in `lib/progress.ts` `streaks`: the week that holds Jan 1 sets the count to 3 (dropping leftovers, refilling an empty one); the log's first year starts with 3; the 8-week earning is unchanged. A run no longer drops its shields when it ends (they're the year's). Real log replayed (read-only): current 9 weeks (same), longest 12 (was 10: the shields bridged the 2025 and March gaps), 1 shield now (2026's 3 went in March), 7 weeks to the next, back to 3 the week of Dec 28. InfoTips say "3 each year, plus one every 8 weeks it grows". |
+| The Nov 27 hotel-gym workout shouldn't count as the Legs · Deadlift day, but should count for the streak; on work trips there will be more of these. | **Custom workouts**: a "Custom workout" row under the plan's days on Train (starts with just the warm-up), and a "Custom workout" switch on a workout's edit page for ones already logged. `plan: "Custom"`, labeled "Custom" (`labels.CUSTOM`), plum like mixed days, a training day for the streak, skipped by the cycle so the plan waits where it was. Turned off, the workout is named by what it holds again. Nov 27 and Nov 29 on AWS are both such workouts (started from B-legs and B-pull): Sergio switches them in the app (or the agent does, with their OK). The warm-up no longer names a workout when nothing else matches (they read "Warm-up"). |
+| Don't let weights and reps be typed with the keyboard; just + and -. | The stepper number is display-only (`<output>`); body weight and a run's distance keep typing (`typeable`), since those jump far. |
+| Remove the feedback categories. | The screen chips are gone; the last screen still goes along with the note unseen. |
+
+Checked: backend 128 and frontend 101 tests, build, screenshots in a sample demo at phone, tablet and
+desktop in light and dark (the Custom row, a Custom workout started: `plan: "Custom"`, no `planDays`,
+just the warm-up; the stepper with no inputs; the feedback sheet; the workout discarded). Not tested in a
+browser: the edit page's Custom switch (API test only), Sergio's phone.
 
 ## Stage 11: feedback round 2 (2026-11-22)
 
@@ -268,7 +283,7 @@ Checked: backend progress tests, the order and no Climbing card in a sample demo
 
 Checked: backend 122 and frontend 98 tests; a sample demo at 390x844: two days added and saved in the
 demo, "View more days" numbered 1-6, a Cardio day picked (the choice under its row) and started from its
-row (`planDays` saved, the demo workout discarded). Not tested: Sergio's phone, saving his real plan
+row (`planDays` saved, the demo workout discarded). Not tested: Sergio's phone, saving their real plan
 (flattens two week types).
 
 ## Stage 14b: feedback after the cycle (`stage-14b-feedback`, Sergio 2026-11-23)

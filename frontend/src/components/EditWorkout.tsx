@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { Workout, WorkoutBody } from "../api";
 import { useAutosave, useDeleteWorkout, useSaveWorkout } from "../hooks";
+import { CUSTOM } from "../lib/progress";
 import { friendlyDate } from "../lib/time";
 import { Screen } from "./Screen";
 import { WorkoutEditor } from "./WorkoutEditor";
@@ -13,6 +14,11 @@ export function EditWorkout({ workout, onClose, onDeleted }: { workout: Workout;
   const autosave = useAutosave(useSaveWorkout(workout.id));
   const remove = useDeleteWorkout();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const change = (next: WorkoutBody) => {
+    setBody(next);
+    autosave(next);
+  };
+  const custom = body.plan === CUSTOM;
 
   return (
     <Screen
@@ -24,11 +30,20 @@ export function EditWorkout({ workout, onClose, onDeleted }: { workout: Workout;
       <WorkoutEditor
         body={body}
         workoutId={workout.id}
-        onChange={(next) => {
-          setBody(next);
-          autosave(next);
-        }}
+        onChange={change}
       />
+      {/* A hotel-gym workout started from a plan day (Sergio, 2026-11-27): mark it Custom so the plan
+          doesn't move on. Turned off, it's named by what it holds again (the server renames it). */}
+      <label className="mt-6 flex cursor-pointer items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3">
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Custom workout</span>
+          <span className="block text-xs text-stone-500">Away from your gym. Counts for the streak, not as a plan day.</span>
+        </span>
+        <input type="checkbox" role="switch" checked={custom} className="size-5 shrink-0 accent-blue-600"
+          onChange={(e) => change(e.target.checked
+            ? { ...body, plan: CUSTOM, planDays: [] }
+            : { ...body, plan: undefined, label: undefined })} />
+      </label>
       <div className="mt-6">
         {confirmDelete ? (
           <button

@@ -1,4 +1,5 @@
 import type { DayPlan, Entry, SessionType, WeekPlan, Workout } from "../api";
+import { CUSTOM } from "./progress";
 import { dayType, heavyNext } from "./sets";
 
 export const WARM_UP = "warm-up";
@@ -116,13 +117,14 @@ export function cycleDays(weeks: WeekPlan[]): CycleDay[] {
   return weeks.flatMap((w) => w.days.map((day) => ({ key: day.id, week: { id: w.id, name: w.name }, day }))).map((d, index) => ({ ...d, index }));
 }
 
-type CycleWorkout = Pick<Workout, "id" | "date" | "label" | "entries" | "planDays">;
+type CycleWorkout = Pick<Workout, "id" | "date" | "label" | "entries" | "planDays"> & { plan?: string };
 
 /**
  * Replays the workouts (any order; sorted oldest first) along the cycle. A workout started from a
  * plan day is that day; an older one is matched by its day type, then by how many of the day's
  * exercises it has, then by being the nearest such day after the last one. A ride after lifting also
- * takes the Cardio day right after. Returns the place after the last match, and each workout's days.
+ * takes the Cardio day right after. A Custom workout is none of them: the plan waits where it was.
+ * Returns the place after the last match, and each workout's days.
  */
 export function cyclePlace(cycle: CycleDay[], workouts: CycleWorkout[], cardioIds: Set<string>): {
   next: number; matched: Map<string, CycleDay[]>;
@@ -134,6 +136,7 @@ export function cyclePlace(cycle: CycleDay[], workouts: CycleWorkout[], cardioId
   const byKey = new Map(cycle.map((d) => [d.key, d]));
   const ahead = (i: number) => (i - next + n) % n; // how far past the current place
   for (const w of [...workouts].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (w.plan === CUSTOM) continue;
     let days = (w.planDays ?? []).map((k) => byKey.get(k)).filter((d): d is CycleDay => d !== undefined);
     if (days.length === 0) {
       const kind = dayType(w.label || "");

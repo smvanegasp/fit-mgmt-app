@@ -5,6 +5,9 @@ export const DAY_TYPES = ["Push", "Legs", "Pull", "Cardio"] as const;
 export type DayType = (typeof DAY_TYPES)[number];
 /** Mixed day kinds a plan can have (Sergio, 2026-11-23); they count as strength days. */
 export const MIXED = ["Upper", "Lower", "Full body"] as const;
+/** A workout away from the usual gym (Sergio, 2026-11-27: a hotel gym on a work trip): a training
+ * day for the streak, but none of the plan's days, so the plan waits where it was. */
+export const CUSTOM = "Custom";
 /** Every kind of day, in the order the plan editor offers them. */
 export const KINDS = ["Push", "Legs", "Pull", ...MIXED, "Cardio"] as const;
 
@@ -88,9 +91,13 @@ export function weekCounts(days: Day[]): Map<string, WeekCount> {
 /**
  * Shields (Sergio, 2026-11-20; every 8 weeks from 11-23, was 10): every SHIELD_EVERY weeks that grow
  * the streak earn one, and a shield covers one missed week (used up when the week ends). Held weeks
- * neither add nor earn; a missed week with no shield left ends the run and its shields.
+ * neither add nor earn; a missed week with no shield left ends the run.
+ * Each year also starts with YEAR_SHIELDS (Sergio, 2026-11-24: room for vacations): the week that
+ * holds Jan 1 resets the count to 3, whatever was left or earned, so they never pile up. The log's
+ * first year starts with 3 too.
  */
 export const SHIELD_EVERY = 8;
+export const YEAR_SHIELDS = 3;
 
 export interface StreakRun {
   /** Weeks that grew the streak, in a row (held and shielded weeks keep it alive). */
@@ -107,7 +114,7 @@ export interface StreakRun {
 /** The streak replayed over the whole history. This week grows it once it reaches 4 days, and
  * doesn't break it (or use a shield) while it's still going. */
 export function streaks(days: Day[], today: string): StreakRun {
-  if (days.length === 0) return { current: 0, longest: 0, shields: 0, toShield: SHIELD_EVERY, shielded: [] };
+  if (days.length === 0) return { current: 0, longest: 0, shields: YEAR_SHIELDS, toShield: SHIELD_EVERY, shielded: [] };
   const counts = weekCounts(days);
   const first = weekStart(days.reduce((min, d) => (d.date < min ? d.date : min), days[0].date));
   const thisWeek = weekStart(today);
@@ -115,8 +122,14 @@ export function streaks(days: Day[], today: string): StreakRun {
   let longest = 0;
   let shields = 0;
   let earning = 0; // growing weeks banked toward the next shield
+  let year = "";
   const shielded: string[] = [];
   for (let monday = first; monday <= thisWeek; monday = addDays(monday, 7)) {
+    const sundayYear = addDays(monday, 6).slice(0, 4); // the week that holds Jan 1 starts the year
+    if (sundayYear !== year) {
+      year = sundayYear;
+      shields = YEAR_SHIELDS;
+    }
     const state = weekState(counts.get(monday)?.workouts ?? 0);
     if (state === "grow") {
       run += 1;
@@ -131,7 +144,6 @@ export function streaks(days: Day[], today: string): StreakRun {
         shielded.push(monday);
       } else {
         run = 0;
-        shields = 0;
         earning = 0;
       }
     }

@@ -39,12 +39,19 @@ def day_type(label: str) -> str:
 # one keeps it as its name, since its exercises would read as Push or Pull.
 MIXED = ("Upper", "Lower", "Full body")
 
+# A workout away from the usual gym (Sergio, 2026-11-27: a hotel gym on a work trip): it counts as
+# a training day for the streak, but isn't one of the plan's days and keeps this name.
+CUSTOM = "Custom"
+
 
 def session_label(entries: list[tuple[str, int]], names: dict[str, str], legs_day: bool = True, kind: str | None = None) -> str:
     """entries: (exerciseId, number of sets) in order. The main lifting group (most sets, ties to
     the first logged) plus " + Climb" / " + Run"; otherwise the first exercise's name. A workout
     planned as a mixed kind (Upper, Lower, Full body) takes that kind instead of the group.
-    legs_day=False keeps the old Squat / Deadlift names (the WhatsApp import)."""
+    legs_day=False keeps the old Squat / Deadlift names (the WhatsApp import). A Custom workout
+    is just "Custom"."""
+    if kind == CUSTOM:
+        return CUSTOM
     groups = GROUPS if legs_day else {
         "Push": GROUPS["Push"], "Squat": SQUAT, "Deadlift": HINGE, "Pull": GROUPS["Pull"] - FRONT_LEVER,
         "Front lever": FRONT_LEVER | {"l-sit-tuck-planche"},
@@ -64,6 +71,7 @@ def session_label(entries: list[tuple[str, int]], names: dict[str, str], legs_da
         parts.append("Climb")
     if CARDIO & set(ids):
         parts.append("Cardio" if legs_day else "Run")
-    if not parts and ids:
-        parts.append(names.get(ids[0], "Workout"))
+    named = [i for i in ids if i != "warm-up"]
+    if not parts and named:
+        parts.append(names.get(named[0], "Workout"))
     return " + ".join(parts) or "Workout"

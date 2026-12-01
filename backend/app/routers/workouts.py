@@ -12,7 +12,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app import db
-from app.labels import session_label
+from app.labels import CUSTOM, session_label
 from app.models import FinishBody, Workout, WorkoutBody
 from app.routers.exercises import all_exercises
 from app.space import current_space
@@ -33,8 +33,11 @@ def _clean(data: dict[str, Any]) -> dict[str, Any]:
 
 def _label(space: str, body: WorkoutBody, legs_day: bool = True) -> str:
     """legs_day=False keeps the old Squat / Deadlift names, for imported workouts being edited."""
+    if body.plan == CUSTOM:
+        return CUSTOM
     names = {e.id: e.name for e in all_exercises(space).values()}
-    return body.label or session_label([(e.exerciseId, len(e.sets)) for e in body.entries], names, legs_day, kind=body.plan)
+    kept = body.label if body.label != CUSTOM else None  # no longer Custom: named by what it holds
+    return kept or session_label([(e.exerciseId, len(e.sets)) for e in body.entries], names, legs_day, kind=body.plan)
 
 
 def class_timed(body: WorkoutBody, ended: str | None) -> str:
