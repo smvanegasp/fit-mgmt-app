@@ -26,7 +26,7 @@ import {
 import { formatDuration } from "../lib/duration";
 import { abandonedAt, currentLap, lapRows } from "../lib/laps";
 import { cycleView, isLogged, lastCardio, planEntries, startingEntries, type CycleDay, type DayOption } from "../lib/plan";
-import { streaks } from "../lib/progress";
+import { CUSTOM, streaks } from "../lib/progress";
 import type { Tier } from "../lib/tiers";
 import { dayType, heavyNext, nextUp, setCount, workoutTitle } from "../lib/sets";
 import { streakNews } from "../lib/streak";
@@ -128,7 +128,7 @@ function useAutoFinish(body: WorkoutBody | null | undefined): [Workout | null, (
  * of the weekly goal, Sergio 2026-11-17). */
 function useDayTypes() {
   const types = useSessionTypes();
-  const labels = (types.data ?? []).filter((t) => t.sessions >= 3).map((t) => t.label);
+  const labels = (types.data ?? []).filter((t) => t.sessions >= 3 && t.label !== CUSTOM).map((t) => t.label);
   return types.data && !labels.includes("Cardio") ? [...labels, "Cardio"] : labels;
 }
 
@@ -165,11 +165,13 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
   const options: DayOption[] = planned
     ? shown.map(toOption)
     : dayTypes.map((label) => ({ key: label, label, dayType: label, done: false }));
+  // Away from the usual gym (Sergio, 2026-11-27: a hotel gym): counts for the streak, the plan waits.
+  const custom: DayOption = { key: CUSTOM, label: "Custom workout", dayType: CUSTOM, done: false };
   // Next up: the next day of the cycle (skipping an optional one when a counted day follows).
   const next = planned ? (planned.next.find((d) => !d.day.optional) ?? planned.next[0])?.key ?? null : suggestion?.label ?? null;
   // undefined: the suggestion; null: nothing (tapping the chosen day again clears it, Sergio 2026-11-23).
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
-  const chosen = options.find((o) => o.key === (picked === undefined ? next : picked)) ?? null;
+  const chosen = [...options, custom].find((o) => o.key === (picked === undefined ? next : picked)) ?? null;
   const toggle = (key: string) => setPicked(chosen?.key === key ? null : key);
   const plan = chosen?.dayType ?? null;
   const heavy = workouts.data ? heavyNext(workouts.data) : null;
@@ -183,9 +185,15 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
 
   const entries = chosen?.exercises
     ? planEntries(chosen.exercises, known)
-    : startingEntries(plan ?? undefined, types.data ?? [], workouts.data ?? [], known, cardio);
+    : startingEntries(plan === CUSTOM ? undefined : plan ?? undefined, types.data ?? [], workouts.data ?? [], known, cardio);
 
-  const startChosen = () => start.mutate({ startedAt: localIso(), plan: plan ?? undefined, entries, ...(planned && chosen ? { planDays: [chosen.key] } : {}) });
+  const startChosen = () => start.mutate({ startedAt: localIso(), plan: plan ?? undefined, entries, ...(planned && chosen && plan !== CUSTOM ? { planDays: [chosen.key] } : {}) });
+  const startButton = (
+    <button type="button" onClick={startChosen} disabled={start.isPending}
+      className="flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 font-semibold text-white disabled:opacity-50">
+      <Play size={16} weight="fill" aria-hidden /> Start
+    </button>
+  );
   // The ride or the treadmill for a Cardio day.
   const cardioPick = plan === "Cardio" && !chosen?.exercises && cardioChoices.length > 0 ? (
     <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Cardio">
@@ -259,12 +267,7 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
                           {o.optional && <span className="ml-2 text-xs font-medium text-stone-500">optional</span>}
                         </span>
                       </button>
-                      {on ? (
-                        <button type="button" onClick={startChosen} disabled={start.isPending}
-                          className="flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 font-semibold text-white disabled:opacity-50">
-                          <Play size={16} weight="fill" aria-hidden /> Start
-                        </button>
-                      ) : next === o.key ? (
+                      {on ? startButton : next === o.key ? (
                         <span className="shrink-0 rounded-[3px] border border-stone-300 px-1.5 py-0.5 text-xs font-semibold text-stone-600">Next</span>
                       ) : null}
                     </div>
@@ -273,6 +276,25 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
                 );
               })}
             </ol>
+            {(() => {
+              const on = chosen?.key === CUSTOM;
+              return (
+                <div className={`relative border-t border-stone-200 ${on ? "bg-stone-100" : ""}`}>
+                  {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-blue-600" />}
+                  <div className="flex items-center gap-3 pr-3">
+                    <button type="button" aria-pressed={on} onClick={() => toggle(CUSTOM)}
+                      className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left">
+                      <span className="w-5 shrink-0" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">Custom workout</span>
+                        <span className="block text-xs text-stone-500">Away from your gym. Counts for the streak; the plan waits.</span>
+                      </span>
+                    </button>
+                    {on && startButton}
+                  </div>
+                </div>
+              );
+            })()}
             {start.error && <p className="border-t border-stone-200 px-4 py-2 text-sm text-red-600">{start.error.message}</p>}
             <div className="flex items-center border-t border-stone-200 px-2 py-1">
               <button type="button" onClick={() => setEditing(true)}
@@ -297,7 +319,7 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
             </p>
             {options.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Day">
-                {options.map((o) => (
+                {[...options, { ...custom, label: "Custom" }].map((o) => (
                   <button key={o.key} type="button" role="radio" aria-checked={chosen?.key === o.key} onClick={() => toggle(o.key)}
                     className={`rounded-full px-4 py-2 font-medium ${chosen?.key === o.key ? "bg-blue-600 text-white" : "bg-white text-stone-700 ring-1 ring-stone-200"}`}>
                     {o.label}

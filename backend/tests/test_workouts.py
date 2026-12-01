@@ -60,6 +60,19 @@ def test_finishing_drops_the_filled_in_exercises_never_done(client: TestClient) 
     assert client.post("/api/active/finish", json={"endedAt": "2026-11-19T18:30:00"}).status_code == 400
 
 
+def test_a_custom_workout_keeps_its_name(client: TestClient) -> None:
+    """A hotel-gym workout (Sergio, 2026-11-27): "Custom", whatever was trained, and editing one into
+    or out of Custom renames it."""
+    client.post("/api/active", json={"startedAt": "2026-11-27T08:00:00", "plan": "Custom"})
+    client.put("/api/active", json={"startedAt": "2026-11-27T08:00:00", "plan": "Custom", "entries": [
+        {"exerciseId": "squat", "sets": [{"reps": 10, "weightLb": 0}]}]})
+    workout = client.post("/api/active/finish", json={"endedAt": "2026-11-27T09:00:00"}).json()
+    assert workout["label"] == "Custom" and workout["plan"] == "Custom"
+    body = {"startedAt": workout["startedAt"], "endedAt": workout["endedAt"], "entries": workout["entries"]}
+    assert client.put(f"/api/workouts/{workout['id']}", json={**body, "label": "Custom"}).json()["label"] == "Legs"
+    assert client.put(f"/api/workouts/{workout['id']}", json={**body, "label": "Legs", "plan": "Custom"}).json()["label"] == "Custom"
+
+
 def test_times_must_be_local_iso(client: TestClient) -> None:
     assert client.post("/api/active", json={"startedAt": "yesterday"}).status_code == 422
 

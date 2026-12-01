@@ -14,7 +14,7 @@ import { WorkoutCard } from "../components/WorkoutCard";
 import { useDesktop, useExerciseHistory, useExercises, useProgress, useWorkouts } from "../hooks";
 import { climbing } from "../lib/kinds";
 import { topSeries } from "../lib/series";
-import { SHIELD_EVERY, shortDate, streaks, weekCounts, weekRows, weekState, weekText } from "../lib/progress";
+import { SHIELD_EVERY, YEAR_SHIELDS, shortDate, streaks, weekCounts, weekRows, weekState, weekText } from "../lib/progress";
 import { TiersCard } from "../components/Tiers";
 import { weekNeedText, weekProgress } from "../lib/streak";
 import { localIso } from "../lib/time";
@@ -117,7 +117,7 @@ function YearConsistency({ days, today }: { days: ProgressDay[]; today: string }
         <div className="flex items-center gap-1 text-sm text-stone-500">
           week streak
           <InfoTip title="Streak">
-            4 training days in a week grow it, 2 keep it. Fewer uses a shield; you earn one every {SHIELD_EVERY} weeks it grows.
+            4 training days in a week grow it, 2 keep it. Fewer uses a shield: {YEAR_SHIELDS} each year, plus one every {SHIELD_EVERY} weeks it grows.
           </InfoTip>
         </div>
         <dl className="mt-5 space-y-3 text-sm">
@@ -215,7 +215,7 @@ function Consistency({ days, today }: { days: ProgressDay[]; today: string }) {
           </div>
         </div>
         <InfoTip title="Streak">
-          4 training days in a week grow it, 2 keep it. Fewer uses a shield; you earn one every {SHIELD_EVERY} weeks it grows. Tap a day to open it.
+          4 training days in a week grow it, 2 keep it. Fewer uses a shield: {YEAR_SHIELDS} each year, plus one every {SHIELD_EVERY} weeks it grows. Tap a day to open it.
         </InfoTip>
       </div>
       <div className="mt-3"><TypeLegend /></div>

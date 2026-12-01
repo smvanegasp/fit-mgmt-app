@@ -116,6 +116,16 @@ describe("the cycle of days", () => {
     expect(keys(cycleView(weeks, log, cardio).next)[0]).toBe("heavy-push");
   });
 
+  it("a Custom workout leaves the plan where it was", () => {
+    // Nov 24 light push, then two hotel workouts (Sergio, 2026-11-27): still deadlift legs next.
+    const log = [w("2026-11-24", "Push", ["bench-press"], ["light-push"]),
+      { ...w("2026-11-27", "Custom", ["hotel-legs"]), plan: "Custom" },
+      { ...w("2026-11-29", "Custom", ["deadlift"]), plan: "Custom" }];
+    const view = cycleView(weeks, log, cardio);
+    expect(keys(view.next)[0]).toBe("legs-deadlift");
+    expect(view.last.map((l) => keys(l.days))).toEqual([[], []]);
+  });
+
   it("tells the two Cardio days apart by which comes next", () => {
     const log = [w("2026-11-17", "Pull", ["front-lever"]), w("2026-11-18", "Cardio", ["peloton-ride"])];
     const view = cycleView(weeks, log, cardio);

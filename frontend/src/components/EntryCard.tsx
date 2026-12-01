@@ -349,7 +349,6 @@ function SetLog({ entry, exercise, draftKey, lastSets, bestDrop, target, onChang
               value={draft.weightLb ?? 0}
               onChange={(weightLb) => dial({ ...draft, weightLb })}
               step={step}
-              decimals
               below={<StepSwitch exercise={exercise} step={step} onStep={setStep} />}
             />
           )}
@@ -527,7 +526,7 @@ function RunLog({ entry, exercise, onChange }: { entry: Entry; exercise: Exercis
   const minutes = entry.minutes ?? segments.reduce((sum, s) => sum + s.minutes, 0);
   return (
     <div className="mt-3 space-y-2 rounded-xl border border-stone-200 p-3">
-      <Stepper layout="row" label="Distance" unit="miles" value={entry.distanceMi ?? 0} step={0.25} decimals
+      <Stepper layout="row" label="Distance" unit="miles" value={entry.distanceMi ?? 0} step={0.25} typeable
         onChange={(distanceMi) => onChange({ ...entry, distanceMi })} />
       <Stepper layout="row" label="Time" unit="minutes" value={Math.round(minutes)} step={1}
         onChange={(m) => onChange({ ...entry, minutes: m })} />

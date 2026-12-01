@@ -2,7 +2,7 @@ import { CaretRight, Check, Fire, ShieldCheck } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
-import { SHIELD_EVERY } from "../lib/progress";
+import { SHIELD_EVERY, YEAR_SHIELDS } from "../lib/progress";
 import { daysLeftText, milestoneAt, milestoneBand, streakStatus, weekNeedText, type WeekSlot } from "../lib/streak";
 import { STREAK_TIERS, WORKOUT_TIERS, nextTier, tierAt } from "../lib/tiers";
 import { InfoTip } from "./InfoTip";
@@ -111,7 +111,7 @@ export function StreakCard({ days, today }: { days: Day[]; today: string }) {
           <span className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-stone-700 uppercase">
             <Fire size={14} weight="fill" className="shrink-0 text-blue-600" aria-hidden /> week streak
             <InfoTip title="Streak">
-              4 training days in a week grow it, 2 keep it. Fewer uses a shield; you earn one every {SHIELD_EVERY} weeks it grows.
+              4 training days in a week grow it, 2 keep it. Fewer uses a shield: {YEAR_SHIELDS} each year, plus one every {SHIELD_EVERY} weeks it grows.
             </InfoTip>
           </span>
           <span className="flex items-center gap-1 text-xs text-stone-500 tabular-nums">

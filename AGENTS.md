@@ -78,6 +78,9 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 - **Sergio's preferences:** concise explanations, recommendations over option lists, honest
   status (say what wasn't tested). They want to be asked what to have ready before a step that
   needs them (credentials, exports, DNS).
+- **Steppers are − and + only** (Sergio, 2026-11-25: the keyboard was a worse experience); only body
+  weight and a run's distance stay typeable (`typeable`). The feedback sheet has no screen chips
+  (Sergio, 2026-11-27); the screen it was left from still goes along unseen.
 - **UI style:** no emojis anywhere. Phosphor icons (`@phosphor-icons/react`, `weight="fill"`).
   Add an `InfoTip` (copy from the pantry) wherever a feature isn't obvious. **Keep each one to one or two
   short sentences** (Sergio, 2026-11-23: "if they are short people will read them"). Page tops: pages
@@ -107,7 +110,12 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
   second "keeps", the fourth "grows"; weeks run Monday to Sunday), a ladder to the next streak tier, and
   the workouts count with its tier; links open Progress.
   **Shields** (Sergio, 2026-11-20; every 8 weeks since 11-23): every 8 weeks that grow the streak earn one,
-  and a week under 2 days uses one up instead of ending the streak.
+  and a week under 2 days uses one up instead of ending the streak. **Each year starts with 3**
+  (Sergio, 2026-11-24, for vacations): the week holding Jan 1 resets the count to 3, whatever was left,
+  so they never pile up; the log's first year started with 3 too (`YEAR_SHIELDS`).
+  **Custom workouts** (Sergio, 2026-11-27: a hotel gym on a work trip): started from "Custom workout"
+  under the plan's days on Train, or switched on in a workout's edit page; `plan: "Custom"`, named
+  "Custom", counted as a training day for the streak, skipped by the plan's cycle (the plan waits).
   **Tiers** (stage 13a, `lib/tiers.ts`, `components/Tiers.tsx`): streak tiers at 4, 8, 16, 24, 32, 52,
   104 weeks (then every 52) and workout tiers at 50, 100, 200, 300, 400, 500, 750, 1000 workouts (then
   every 250), each with a name and a Phosphor icon (brass when earned); the full ladders are a card on
@@ -175,10 +183,11 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 15g | The stepper numbers 25% smaller: 39 px | #62 |
 | 16a | Sheets go full screen while typing on a phone (the feedback sheet overlapped the clock and the tabs); links back to sergiovanegas.com/projects (welcome page, demo banner), new tab | #63 |
 | 16b | The Weight label alone (no "lbs plates + 45 bar"); the ±2.5 / ±5 step pill under the weight, between − and + | #64 |
-| 16c | Desktop feedback: the page behind a panel or sheet dimmed and blurred; Progress's Body weight title above its card, lined up with Last workouts | (open) |
+| 16c | Desktop feedback: the page behind a panel or sheet dimmed and blurred; Progress's Body weight title above its card, lined up with Last workouts | #65 |
+| 17a | Feedback: 3 shields each year (reset the week of Jan 1); Custom workouts (count for the streak, the plan waits); steppers − and + only; no screen chips in the feedback sheet | (open) |
 
-**Where things stand (2026-11-23):** PRs up to #48 are merged and live; stage 12c (the in-app feedback
-of 2026-11-23) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17a (the in-app feedback
+of 2026-11-24 to 11-27) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -313,7 +322,7 @@ frontend/
   (`catalog` from `app/catalog.py`, later `app` for ones Sergio creates).
 - **`WORKOUT#<yyyy-mm-dd>#<id>`**: **one per day** (Sergio, 2026-10-30): a second session the same day
   joins the first (`POST /active/finish` merges; the import groups by day). `durationMin` = training
-  minutes when a day had separate sessions (the hours between don't count). `plan` (day type chosen at the start), `planDays` (the plan days it was started from, stage 14a; joined on a same-day merge), `laps`
+  minutes when a day had separate sessions (the hours between don't count). `plan` (day type chosen at the start; `Custom` = away from the usual gym, labeled "Custom", outside the plan's cycle), `planDays` (the plan days it was started from, stage 14a; joined on a same-day merge), `laps`
   `[{at, label?}]` (stopwatch laps; logging a set ends one, labeled "Set 2 · Bench press"),
   `id` (`<date>-<n>`), `startedAt`/`endedAt` (local
   time, no zone), `durationEstimated` (true for imports: each session starts ~60 min before its first message,

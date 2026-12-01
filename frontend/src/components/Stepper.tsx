@@ -7,9 +7,11 @@ interface Props {
   onChange: (value: number) => void;
   step: number;
   min?: number;
+  /** The number can also be typed: only where values jump far (body weight, a run's distance).
+   * Sets are − and + only (Sergio, 2026-11-25: the keyboard was a worse experience). */
+  typeable?: boolean;
   /** Shown with the label, e.g. "lbs each hand" or "lbs plates + 45 bar". */
   unit?: string;
-  decimals?: boolean;
   /** "row": label on the left and a wide number (weights like 147.5 fit at phone width). */
   layout?: "column" | "row";
   /** Under the number, between − and + (the weight step switch: Sergio, 2026-11-24, next to what it changes). */
@@ -18,13 +20,13 @@ interface Props {
 
 /**
  * One size for every number, so the weight doesn't jump between 145 and 147.5 (Sergio, 2026-11-23):
- * 39 px, 25% under the 52 px at which 147.5 just fits at phone width. `stepper-number` exempts it
- * from the 16 px rule for touch screens in index.css, which had kept it at 16 px on the phone.
+ * 39 px, 25% under the 52 px at which 147.5 just fits at phone width. A typeable one is marked
+ * `stepper-number`, exempt from the 16 px rule for touch screens in index.css.
  */
 const NUMBER_SIZE = "text-[39px]";
 
-/** Big − / number / + control for the gym: large targets, the number is also typeable. */
-export function Stepper({ label, value, onChange, step, min = 0, unit, decimals, layout = "column", below }: Props) {
+/** Big − / number / + control for the gym: large targets; the number is typed only when `typeable`. */
+export function Stepper({ label, value, onChange, step, min = 0, unit, typeable = false, layout = "column", below }: Props) {
   const set = (v: number) => onChange(Math.max(min, Math.round(v * 4) / 4));
   const controls = (
     <div className="flex min-w-0 flex-1 items-center justify-between gap-1">
@@ -37,17 +39,24 @@ export function Stepper({ label, value, onChange, step, min = 0, unit, decimals,
         <Minus size={24} weight="bold" aria-hidden />
       </button>
       <div className="flex min-w-0 flex-1 flex-col items-center">
-      <input
-        aria-label={label}
-        inputMode={decimals ? "decimal" : "numeric"}
-        value={value}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => {
-          const n = Number(e.target.value.replace(",", "."));
-          if (!Number.isNaN(n)) onChange(Math.max(min, n));
-        }}
-        className={`stepper-number w-full min-w-0 bg-transparent text-center font-display font-semibold leading-none tabular-nums outline-none ${NUMBER_SIZE}`}
-      />
+      {typeable ? (
+        <input
+          aria-label={label}
+          inputMode="decimal"
+          value={value}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            const n = Number(e.target.value.replace(",", "."));
+            if (!Number.isNaN(n)) onChange(Math.max(min, n));
+          }}
+          className={`stepper-number w-full min-w-0 bg-transparent text-center font-display font-semibold leading-none tabular-nums outline-none ${NUMBER_SIZE}`}
+        />
+      ) : (
+        <output aria-label={label} aria-live="polite"
+          className={`w-full min-w-0 select-none text-center font-display font-semibold leading-none tabular-nums ${NUMBER_SIZE}`}>
+          {value}
+        </output>
+      )}
       {below}
       </div>
       <button

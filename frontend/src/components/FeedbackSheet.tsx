@@ -3,20 +3,21 @@ import { useState } from "react";
 
 import type { Feedback, Photo } from "../api";
 import { useEditFeedback, useSendFeedback } from "../hooks";
-import { PLACES, lastPlace, type Place } from "../lib/place";
+import { lastPlace } from "../lib/place";
 import { BottomSheet } from "./BottomSheet";
 import { PhotoButton, PhotoStrip } from "./Photos";
 
 const MAX_SCREENSHOTS = 3;
 
 /**
- * Leave feedback (owner or guest): what it's about (the last screen, preselected), a note and up
- * to three screenshots (Sergio, 2026-11-21). Once sent, the text can still be fixed.
+ * Leave feedback (owner or guest): a note and up to three screenshots (Sergio, 2026-11-21). The
+ * screen it was left from goes along unseen (Sergio, 2026-11-27: no choosing a category). Once
+ * sent, the text can still be fixed.
  */
 export function FeedbackSheet({ onClose }: { onClose: () => void }) {
   const send = useSendFeedback();
   const edit = useEditFeedback();
-  const [place, setPlace] = useState<Place>(lastPlace());
+  const [place] = useState(lastPlace);
   const [text, setText] = useState("");
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [sent, setSent] = useState<Feedback | null>(null);
@@ -58,17 +59,7 @@ export function FeedbackSheet({ onClose }: { onClose: () => void }) {
         }}
       >
         {!sent && (
-          <>
-            <p className="text-sm text-stone-600">What would make the app better? Anything that confused you, broke, or is missing.</p>
-            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none]" role="radiogroup" aria-label="About which screen">
-              {PLACES.map((p) => (
-                <button key={p} type="button" role="radio" aria-checked={place === p} onClick={() => setPlace(p)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${place === p ? "bg-blue-600 text-white" : "bg-white text-stone-700 ring-1 ring-stone-200"}`}>
-                  {p}
-                </button>
-              ))}
-            </div>
-          </>
+          <p className="text-sm text-stone-600">What would make the app better? Anything that confused you, broke, or is missing.</p>
         )}
         <textarea
           aria-label="Your feedback"
