@@ -24,6 +24,18 @@ Sergio merges.
 | 6c | `stage-6c-domain` | ACM for `gym.sergiovanegas.com`; Sergio adds 2 CNAMEs at Hostinger. | Site loads on the domain |
 | 7 | (no branch: data only) | `import_whatsapp.py --profile gym --table fit --space main`: dry run, then real. Verify counts and dates; guests see the history. PITR on before writing. | Sergio checks Progress on their phone |
 
+## Stage 18a: in-app feedback (`stage-18a-feedback`, 3 notes from Sergio, 2026-12-03)
+
+| Item | Done |
+|---|---|
+| The "Went up" congrats fired on the first heavier set; it should wait until the working sets are done at the new weight. | `congratsFor` (`lib/sets.ts`): more weight counts once 3 working sets (fewer if the target has fewer) are heavier than the target; the new target is those sets at their lowest weight. A higher rung at the same weight already needed 3 sets. |
+| No zooming in the app. | Viewport `maximum-scale=1, user-scalable=no`; iOS ignores that for pinches, so `main.tsx` cancels its `gesturestart`/`gesturechange` and two-finger `touchmove`; `touch-action: manipulation` on `html` stops double-tap zoom. |
+| Reaching the target today: the line said "1 of 3 in a row · reached today" while the dots showed 2. | `TargetGame` counts today's hit in the line like the dots ("2 of 3 in a row"); when today makes it 3, "3 in a row: go up next time". |
+
+Checked: frontend 101 tests, build; in a sample demo at 390x844, the target line after reaching it
+(dark and light) and the congrats (none on the 1st and 2nd set at 150 lbs, "Went up · 3×3 @ 150" on the
+3rd). Not tested: zoom blocking on a real iPhone (Playwright can't pinch), Sergio's phone.
+
 ## Stage 17b: Custom as its own category (`stage-17b-custom-category`, Sergio 2026-11-30)
 
 Sergio: a separate category for Custom workouts, last in the list (the least important), in Progress's legend too.

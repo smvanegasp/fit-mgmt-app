@@ -177,7 +177,11 @@ describe("going up", () => {
   it("congratulates going up the moment it happens, once", () => {
     expect(congratsFor(reps(2, 5), reps(3, 5), target, 3, 3)).toEqual({ kind: "up", scheme: { ...target, sets: [5, 5, 5] } });
     expect(congratsFor(reps(3, 5), reps(4, 5), target, 3, 3)).toBeNull();
-    expect(congratsFor([], reps(1, 3, 185), target, 1, 3)).toEqual({ kind: "up", scheme: { ...target, weightLb: 185, sets: [3] } });
+    // More weight waits for 3 working sets at it (Sergio, 2026-12-03), then fires once.
+    expect(congratsFor([], reps(1, 3, 185), target, 1, 3)).toBeNull();
+    expect(congratsFor(reps(1, 3, 185), reps(2, 3, 185), target, 1, 3)).toBeNull();
+    expect(congratsFor(reps(2, 3, 185), reps(3, 3, 185), target, 1, 3)).toEqual({ kind: "up", scheme: { ...target, weightLb: 185, sets: [3, 3, 3] } });
+    expect(congratsFor(reps(3, 3, 185), reps(4, 3, 185), target, 1, 3)).toBeNull();
   });
 
   it("congratulates reaching the target, but not once it's time to go up", () => {
