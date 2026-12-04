@@ -193,8 +193,9 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 17c | `custom` exercise group (one-offs), last everywhere; a Custom workout's picker opens on it | #70 |
 | 17d | 5 shields a year instead of 3 (Sergio's streak: 31 weeks, was 9) | #71 |
 | 17e | Harder streak tiers (Spark 8 ... Eternal 208 weeks); the shield InfoTips explain the Jan 1 reset | #72, #73 |
+| 18a | Feedback: "Went up" for more weight waits for 3 working sets at it; no zooming in the app; the target line counts today's hit like the dots | (open) |
 
-**Where things stand (2026-11-30):** PRs up to #65 are merged and live; stage 17f (shield InfoTip wording) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-12-04):** PRs up to #73 are merged and live; stage 18a (in-app feedback) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -357,8 +358,8 @@ frontend/
     5x5 then more weight; **reps** (accessories) 3x6, 3x7 ... 3x10 then more weight, where only more reps
     at 3 sets is a step (below 3 sets, reaching 3 is). Set on the exercise page ("Aiming for") or when
     creating one; the target line's "go up" hint and "Went up" follow it. A target **not reached in 60 days** gives way to the session's
-    sets (an unmarked old drop set held wide pull-ups for a year). In the logger, a heavier set or a
-    higher rung gets a "Went up" congrats; reaching the target gets one only before it's time to go up. A session >10% lighter than the
+    sets (an unmarked old drop set held wide pull-ups for a year). In the logger, 3 working sets heavier than the target
+    (stage 18a; fewer if the target has fewer) or a higher rung gets a "Went up" congrats; reaching the target gets one only before it's time to go up. A session >10% lighter than the
     main target plays a **second track** with the same rules (squat done second after deadlift,
     2026-11-11); after 60 days the lighter work becomes the main target. The summary takes the
     exercise's `role` in today's workout (`first` lift or `later`) and returns the target and "last
@@ -498,6 +499,8 @@ cd backend && uv run python ../scripts/import_whatsapp.py load --local # stack m
   phone layout. A phone turned sideways (`land:` variant in `index.css`: landscape, under 500px
   tall) gets the tabs as a slim left rail and a compact stopwatch bar. Same components and `src/lib/` logic for both; only classes and composition
   differ.
+- **No zooming** (stage 18a): the viewport tag, iOS gesture events cancelled in `main.tsx`, and
+  `touch-action: manipulation` on `html`. Keep the 16px input rule anyway (focus zoom).
 - Inputs are 16px on touch screens (`index.css`, unlayered: it beats Tailwind text classes) so iOS doesn't
   zoom; the stepper's big number opts out (`.stepper-number`; until 15e it was stuck at 16 px on the phone).
   Check input sizes in a Playwright context with `hasTouch: true, isMobile: true`: desktop emulation

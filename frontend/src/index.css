@@ -53,6 +53,8 @@ html {
   /* No rubber-band past the top or bottom (Sergio, 2026-11-20: Train scrolled up past the
      stopwatch). Sheets and lists inside keep their own scrolling. */
   overscroll-behavior: none;
+  /* No double-tap zoom (Sergio, 2026-12-03: no zooming in the app); pinches are blocked in main.tsx. */
+  touch-action: manipulation;
 }
 
 body {

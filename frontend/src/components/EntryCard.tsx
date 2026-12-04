@@ -205,17 +205,22 @@ function LastTime({ date, sets, load, best }: { date: string; sets: SetData[]; l
 export function TargetGame({ streak, load, today }: { streak: Streak; load: Exercise["load"]; today: SetData[] }) {
   const reachedToday = today.length > 0 && reachesTarget(today, streak.scheme);
   const done = streak.times >= streak.goal;
+  // Today's hit counts in the line too, like the dots (Sergio, 2026-12-03: "2 of 3", not "1 of 3").
+  const times = streak.times + (reachedToday && !done ? 1 : 0);
+  const doneNow = times >= streak.goal;
   return (
     <div className="mt-2 flex items-center gap-3 rounded-xl bg-blue-50 px-3 py-2 text-blue-900">
       <SetGlyph sets={streak.scheme.sets} max={Math.max(...streak.scheme.sets)} color="var(--color-blue-600)" />
       <div className="min-w-0 flex-1">
         <div className="font-display text-xl font-semibold">Target {schemeText(streak.scheme, load)}</div>
         <div className="text-xs">
-          {done ? `${streak.times} in a row: ${goUpText(streak.scheme, streak.style ?? "heavy", load)}` : `${streak.times} of ${streak.goal} in a row`}
+          {done
+            ? `${times} in a row: ${goUpText(streak.scheme, streak.style ?? "heavy", load)}`
+            : doneNow ? `${times} in a row: go up next time` : `${times} of ${streak.goal} in a row`}
           {reachedToday && <span className="font-semibold"> · reached today</span>}
         </div>
       </div>
-      <GameDots times={streak.times + (reachedToday && !done ? 1 : 0)} goal={streak.goal} />
+      <GameDots times={times} goal={streak.goal} />
       <InfoTip title="Target">
         {streak.style === "reps"
           ? "Hit these sets 3 sessions in a row, then one more rep: 3x6 up to 3x10, then more weight. A miss takes one away."

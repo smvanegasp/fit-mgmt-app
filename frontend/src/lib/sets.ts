@@ -124,19 +124,20 @@ export function goUpText(scheme: Scheme, style: Progression, load: Exercise["loa
 export type Congrats = { kind: "reached" } | { kind: "up"; scheme: Scheme };
 
 /**
- * The congrats a newly logged set earns (Sergio, 2026-11-19 and 11-21): going up (a heavier set,
- * or a higher rung at the target's weight) gets "Went up"; reaching the target gets "Target
+ * The congrats a newly logged set earns (Sergio, 2026-11-19 and 11-21): going up (3 sets heavier
+ * than the target, or a higher rung at the target's weight) gets "Went up"; reaching the target gets "Target
  * crushed", except once it's time to go up (doing it again isn't the news then). Each fires once.
  */
 export function congratsFor(before: SetData[], after: SetData[], target: Scheme, times: number, goal: number, style: Progression = "heavy"): Congrats | null {
   const work = (sets: SetData[]) => sets.filter((s) => !s.drop && !s.detail);
   const value = (s: SetData) => (target.seconds ? s.seconds : s.reps) ?? 0;
   const weight = target.weightLb ?? 0;
-  const top = (sets: SetData[]) => Math.max(0, ...work(sets).map((s) => s.weightLb ?? 0));
-  if (top(after) > weight && top(before) <= weight) {
-    const heaviest = top(after);
-    const at = work(after).filter((s) => (s.weightLb ?? 0) === heaviest);
-    return { kind: "up", scheme: { ...target, weightLb: heaviest, sets: at.map(value) } };
+  // More weight counts once the working sets are done at it (Sergio, 2026-12-03: 3 sets, not one).
+  const floor = Math.max(1, Math.min(3, target.sets.length));
+  const heavier = (sets: SetData[]) => work(sets).filter((s) => (s.weightLb ?? 0) > weight);
+  if (heavier(after).length >= floor && heavier(before).length < floor) {
+    const at = heavier(after);
+    return { kind: "up", scheme: { ...target, weightLb: Math.min(...at.map((s) => s.weightLb ?? 0)), sets: at.map(value) } };
   }
   const atTarget = (sets: SetData[]) => work(sets).filter((s) => (s.weightLb ?? 0) === weight).map(value);
   if (goesUp(atTarget(after), target.sets, style) && !goesUp(atTarget(before), target.sets, style)) {
