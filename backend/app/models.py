@@ -495,7 +495,7 @@ class WrapLift(BaseModel):
 
 
 class WrapCompare(BaseModel):
-    """The period before a recap, for "vs Q2" lines."""
+    """The same span the year before, for "vs 2025" lines."""
 
     label: str
     workouts: int
@@ -503,15 +503,15 @@ class WrapCompare(BaseModel):
 
 
 class YearWrap(BaseModel):
-    """One recap, a year or a quarter (app/wrap.py): totals only, safe for the welcome page."""
+    """One year's recap (app/wrap.py): totals only, safe for the welcome page."""
 
-    id: str  # "2026", "2026-Q2"
-    label: str  # "2026", "Q2 2026"
-    kind: Literal["year", "quarter"]
+    id: str  # "2026"
+    label: str  # "2026"
     start: str
+    # The last day it covers: Dec 31, or for this year the end of the last finished quarter.
     end: str
     year: int
-    # The period is over (a year still running is "so far").
+    # The whole year (this year's is year to date until Dec 31).
     final: bool = False
     workouts: int
     minutes: int

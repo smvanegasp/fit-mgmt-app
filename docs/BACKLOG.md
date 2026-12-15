@@ -32,6 +32,16 @@ Sergio merges.
 | A way to say a lift doesn't count for progress (done lighter because safety gear was missing, like Dec 13). | A "Doesn't count for progress" checkbox on each exercise (while training and when editing a past workout), stored as `uncounted` on the entry: left out of the target game, ladders, top-weight chart, best set and "last time"; the target line and congrats hide when ticked; the exercise page marks the session "not counted". The day still counts for the streak. Dec 13 on production: Sergio ticks it in the workout's edit page. |
 | Going up on the main lift shouldn't cost the later exercises a point that day. | `history.excused_days`: the dates the workout's first lift went up (more weight or a higher rung); there a later exercise's miss keeps its count (`held`, a dashed ring on the ladder). Reaching the target still adds one. |
 
+## Stage 18e: one year-to-date recap (`stage-18e-ytd`, Sergio 2026-12-14)
+
+Sergio, after 18d: the Q1, Q2, Q3 circles felt like too much. One year-to-date story instead, updated every quarter.
+
+| Item | Done |
+|---|---|
+| No quarter circles; this year's recap is year to date and updates every quarter. | `wrap.recaps`: one circle per year. This year's runs from Jan 1 to the last finished quarter (Mar 31, Jun 30, Sep 30), so it grows on Apr 1, Jul 1 and Oct 1 by itself and becomes the whole year on Jan 1; before Apr 1 only past years show. Its circle reads "YTD", its first story "Year to date · through September · Updated every quarter". Its "vs" lines compare with the same months the year before ("vs Jan–Sep 2025"); whole years with the year before. Its watched mark holds the day it runs to, so it turns red again when a quarter is added. |
+
+Checked: backend tests (`test_wrap.py`: one circle per year, the YTD end moving each quarter, the whole year on Jan 1), frontend 109 tests, build; screenshots at 390x844 of the welcome page's two circles (2026 YTD through September, 2025) on the local copy of the log (read-only) and the YTD stories. A sample demo has no circle until its log covers a finished quarter (the sample log is the last 8 weeks); demos of the real log have both. Not tested: Sergio's phone.
+
 ## Stage 18d: the recaps as story circles (`stage-18d-wrap-circles`, Sergio 2026-12-14)
 
 Sergio, after 18c: recaps should come by themselves, 2025 should have one too, and they should feel like social-app stories with circles, with an updated recap every quarter.

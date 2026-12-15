@@ -1,7 +1,7 @@
-"""The recaps (Sergio, 2026-12-14: like a music app's year-end stories, then as story circles): what
-a year or a quarter of training adds up to. Nothing is stored: every recap is worked out from the
-log when it's asked for, so new ones appear by themselves (a quarter the day after it ends, a year
-once it has enough days). Totals only, no notes or photos, so the welcome page can show them too.
+"""The recaps (Sergio, 2026-12-14: like a music app's year-end stories, as story circles): what a
+year of training adds up to, one circle per year. This year's is year to date, through the last
+finished quarter, so it updates itself every quarter (Apr 1, Jul 1, Oct 1) and becomes the full
+year on Dec 31. Nothing is stored: every recap is worked out from the log when it's asked for. Totals only, no notes or photos, so the welcome page can show them too.
 The streak is replayed in the app from `days` (lib/progress.ts), like everywhere else."""
 
 from collections import Counter
@@ -14,10 +14,9 @@ from app.labels import day_type, did_cardio
 from app.models import Exercise, Lift, PublicDay, Recaps, WrapCompare, WrapExercise, WrapLift, YearWrap
 from app.progress import MAIN_LIFTS, ladder
 
-# A year this young has little to show: its circle appears once it has this many training days.
-MIN_DAYS = 10
 LONGEST_SESSION_MIN = 6 * 60  # a workout left running longer than this is a mistake, not training
-QUARTER_MONTHS = {1: (1, 3), 2: (4, 6), 3: (7, 9), 4: (10, 12)}
+QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
+MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def minutes(workout: dict[str, Any]) -> float:
@@ -40,10 +39,12 @@ def set_load(exercise: Exercise | None, weight: float | None, each: bool | None)
     return w * 2 if each else w
 
 
-def quarter_range(year: int, quarter: int) -> tuple[str, str]:
-    first, last = QUARTER_MONTHS[quarter]
-    end = date(year + (last == 12), last % 12 + 1, 1) - timedelta(days=1)
-    return date(year, first, 1).isoformat(), end.isoformat()
+def ytd_end(today: str) -> str | None:
+    """This year's recap runs to the last quarter that has ended (Mar 31, Jun 30, Sep 30), or None
+    before the first one has."""
+    year = today[:4]
+    ended = [f"{year}-{end}" for end in QUARTER_ENDS if f"{year}-{end}" < today]
+    return ended[-1] if ended else None
 
 
 def _totals(in_range: list[dict[str, Any]], exercises: dict[str, Exercise]) -> tuple[int, int, float, Counter[str], int, float, float]:
@@ -72,8 +73,7 @@ def _totals(in_range: list[dict[str, Any]], exercises: dict[str, Exercise]) -> t
 
 
 def recap(every: list[dict[str, Any]], notes: list[dict[str, Any]], exercises: dict[str, Exercise], ladders: list[Lift],
-          today: str, start: str, end: str, period: str, label: str, kind: str,
-          compare: tuple[str, str, str] | None = None) -> YearWrap:
+          start: str, end: str, final: bool, compare: tuple[str, str, str] | None = None) -> YearWrap:
     """One recap over [start, end] (dates). `compare`: (label, start, end) of the period before it."""
     in_range = [w for w in every if start <= w["date"] <= end]
     sets, reps, moved, sessions, rides, output, miles = _totals(in_range, exercises)
@@ -96,7 +96,7 @@ def recap(every: list[dict[str, Any]], notes: list[dict[str, Any]], exercises: d
 
     cues = sum(1 for row in notes if start <= str(row.get("date", "")) <= end and not row.get("hidden"))
     return YearWrap(
-        id=period, label=label, kind=kind, start=start, end=end, final=end < today,
+        id=start[:4], label=start[:4], start=start, end=end, final=final,
         year=int(start[:4]), workouts=len(in_range),
         minutes=round(sum(minutes(w) for w in in_range)), sets=sets, reps=reps, lbsMoved=round(moved),
         busiestMonth=busiest[0] if busiest else None, busiestMonthDays=busiest[1] if busiest else 0,
@@ -106,31 +106,24 @@ def recap(every: list[dict[str, Any]], notes: list[dict[str, Any]], exercises: d
 
 
 def recaps(space: str, exercises: dict[str, Exercise], today: str) -> Recaps:
-    """Every recap that's due, in the order the circles show them: this year so far (once it has
-    MIN_DAYS days), this year's finished quarters newest first (Q4 is the year's own recap), then
-    the past years newest first. On Jan 1 last year's quarters fold into its year."""
+    """One recap per year with training, newest first. This year's, once a quarter has ended, is
+    year to date through it (compared with the same months the year before); every past year is
+    whole (compared with the whole year before)."""
     every = workouts(space)
     notes = db.query(space, "NOTE#")
     excused = excused_days(every, exercises)  # the same ladders as Progress
     ladders = [ladder(every, exercises[x], excused) for x in MAIN_LIFTS if x in exercises]
     this_year = int(today[:4])
-    years = sorted({int(w["date"][:4]) for w in every}, reverse=True)
     out: list[YearWrap] = []
-
-    def year(y: int) -> YearWrap:
-        return recap(every, notes, exercises, ladders, today, f"{y}-01-01", f"{y}-12-31", str(y), str(y), "year",
-                     (str(y - 1), f"{y - 1}-01-01", f"{y - 1}-12-31"))
-
-    if this_year in years and sum(1 for w in every if w["date"].startswith(str(this_year))) >= MIN_DAYS:
-        out.append(year(this_year))
-    for q in (3, 2, 1):
-        start, end = quarter_range(this_year, q)
-        if end >= today or not any(start <= w["date"] <= end for w in every):
+    for y in sorted({int(w["date"][:4]) for w in every}, reverse=True):
+        if y > this_year:
             continue
-        prev = (this_year, q - 1) if q > 1 else (this_year - 1, 4)
-        p_start, p_end = quarter_range(*prev)
-        out.append(recap(every, notes, exercises, ladders, today, start, end, f"{this_year}-Q{q}", f"Q{q} {this_year}",
-                         "quarter", (f"Q{prev[1]} {prev[0]}" if prev[0] != this_year else f"Q{prev[1]}", p_start, p_end)))
-    out += [year(y) for y in years if y < this_year]
+        end = f"{y}-12-31" if y < this_year else ytd_end(today)
+        if end is None or not any(f"{y}-01-01" <= w["date"] <= end for w in every):
+            continue
+        final = end == f"{y}-12-31"
+        before = (str(y - 1) if final else f"Jan–{MONTH_ABBR[int(end[5:7]) - 1]} {y - 1}",
+                  f"{y - 1}-01-01", f"{y - 1}{end[4:]}")
+        out.append(recap(every, notes, exercises, ladders, f"{y}-01-01", end, final, before))
     days = [PublicDay(date=w["date"], type=day_type(w.get("label") or "Workout"), cardio=did_cardio(w)) for w in every]
     return Recaps(days=days, recaps=out)

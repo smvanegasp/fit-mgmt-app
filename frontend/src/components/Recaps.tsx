@@ -21,9 +21,11 @@ const STORY_MS = 6000;
 type Who = "you" | "Sergio";
 
 /**
- * The recaps as story circles (Sergio, 2026-12-14: like a social app's stories): one per year and
- * one per finished quarter of this year, all worked out from the log, so new ones appear by
- * themselves. A red ring hasn't been watched yet (kept on the phone), a gray one has; the ones not
+ * The recaps as story circles (Sergio, 2026-12-14: like a social app's stories): one per year,
+ * worked out from the log, so they keep themselves up to date. This year's is year to date ("YTD"),
+ * through the last finished quarter: it updates every quarter (Sergio: one story, not a circle per
+ * quarter) and becomes the whole year on Dec 31.
+ * A red ring hasn't been watched yet (kept on the phone), a gray one has; the ones not
  * watched come first. A circle plays its stories, then the next circle's, like stories everywhere.
  * On Train ("you") and on the welcome page (Sergio's).
  */
@@ -55,17 +57,15 @@ export function RecapCircles({ source, who }: { source: "public" | "session"; wh
           const fresh = !seen.has(seenMark(recap));
           return (
             <button key={recap.id} type="button" role="listitem" onClick={() => setPlaying({ order, at: i })}
-              aria-label={`${recap.label} recap${recap.final ? "" : ", so far"}${fresh ? ", not watched yet" : ""}`}
+              aria-label={`${recap.label} recap${recap.final ? "" : `, year to date through ${throughText(recap)}`}${fresh ? ", not watched yet" : ""}`}
               className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5">
               <span className={`flex size-[4.25rem] items-center justify-center rounded-full p-[3px] ${fresh ? "bg-blue-600" : "bg-stone-300"}`}>
                 <span className="flex size-full flex-col items-center justify-center rounded-full border-[3px] border-stone-50 bg-white">
-                  <span className={`font-display leading-none ${recap.kind === "year" ? "text-xl" : "text-2xl"}`}>
-                    {recap.kind === "year" ? recap.year : recap.label.split(" ")[0]}
-                  </span>
+                  <span className="font-display text-xl leading-none">{recap.year}</span>
                 </span>
               </span>
               <span className={`text-xs ${fresh ? "font-semibold text-stone-800" : "text-stone-500"}`}>
-                {recap.kind === "quarter" ? recap.year : recap.final ? "Year" : "So far"}
+                {recap.final ? "Year" : "YTD"}
               </span>
             </button>
           );
@@ -153,7 +153,7 @@ function Stories({ data, order, start, who, onWatched, onClose }: {
             ))}
           </div>
           <p className="mt-3 text-sm font-semibold">
-            {recap.label}{recap.final ? "" : " · so far"}
+            {recap.label}{recap.final ? "" : ` · year to date`}
             {order.length > 1 && <span className="font-normal text-stone-500"> · {at + 1} of {order.length}</span>}
           </p>
         </div>
@@ -207,19 +207,18 @@ interface Story {
   body: ReactNode;
 }
 
-/** "April to June" for a quarter: its first and last month. */
-function months(wrap: Wrap): string {
-  return `${monthName(wrap.start.slice(0, 7))} to ${monthName(wrap.end.slice(0, 7))}`;
+/** "September": the last month a year-to-date recap covers. */
+function throughText(wrap: Wrap): string {
+  return monthName(wrap.end.slice(0, 7));
 }
 
-/** "+12 workouts vs Q2" style lines: the period before it, when it had any training. */
+/** "+12 workouts vs Jan–Sep 2025" style lines: the period before it, when it had any training. */
 function versus(diff: number, unit: string, label: string): string {
   return diff === 0 ? `The same ${unit} as ${label}.` : `${signed(diff)} ${unit} vs ${label}.`;
 }
 
 function buildStories(wrap: Wrap, allDays: Recaps["days"], who: Who, today: string): Story[] {
   const you = who === "you";
-  const quarter = wrap.kind === "quarter";
   const days = periodDays(allDays, wrap);
   const types = typeCounts(days);
   const streak = periodStreak(allDays, wrap, today);
@@ -232,11 +231,10 @@ function buildStories(wrap: Wrap, allDays: Recaps["days"], who: Who, today: stri
     key: "intro",
     body: (
       <>
-        <Kicker>{quarter ? `${wrap.year} · ${months(wrap)}` : soFar ? "The year so far" : "The year in review"}</Kicker>
-        <p className="mt-3 font-display text-[8rem] leading-[0.85] text-blue-600">{quarter ? wrap.label.split(" ")[0] : wrap.year}</p>
-        <p className="mt-4 font-display text-4xl leading-tight">
-          {quarter ? `${you ? "Your" : "Sergio's"} quarter in iron` : `${you ? "Your year" : "Sergio's year"} in iron`}
-        </p>
+        <Kicker>{soFar ? `Year to date · through ${throughText(wrap)}` : "The year in review"}</Kicker>
+        <p className="mt-3 font-display text-[8rem] leading-[0.85] text-blue-600">{wrap.year}</p>
+        <p className="mt-4 font-display text-4xl leading-tight">{you ? "Your year" : "Sergio's year"} in iron</p>
+        {soFar && <p className="mt-3 text-stone-500">Updated every quarter.</p>}
         <p className="mt-6 flex items-center gap-1 text-sm text-stone-500">Tap to go on <CaretRight size={14} aria-hidden /></p>
       </>
     ),
@@ -421,7 +419,7 @@ function buildStories(wrap: Wrap, allDays: Recaps["days"], who: Who, today: stri
       <>
         <Kicker>{wrap.label}</Kicker>
         <p className="mt-3 font-display text-6xl leading-[0.95]">
-          {soFar ? "And it isn't over." : quarter ? `That was ${wrap.label.split(" ")[0]}.` : "That was the year."}
+          {soFar ? "And it isn't over." : "That was the year."}
         </p>
         <dl className="mt-10 grid grid-cols-3 gap-3 border-t border-stone-200 pt-5">
           {[[String(days.length), "days"], [hours(wrap.minutes), "hours"], [grouped(wrap.sets), "sets"]].map(([v, k]) => (
@@ -440,8 +438,7 @@ function PeriodGrid({ days, period, today }: { days: Recaps["days"]; period: Wra
   const weeks = periodWeeks(period, today);
   const inside = (date: string) => date >= period.start && date <= period.end;
   return (
-    // A quarter's 14 weeks would make big squares: kept narrower.
-    <div className={`mt-8 flex gap-[2px] ${period.kind === "quarter" ? "max-w-60" : ""}`} role="img"
+    <div className="mt-8 flex gap-[2px]" role="img"
       aria-label={`${days.length} training days in ${period.label}, by week`}>
       {weeks.map((monday) => (
         <div key={monday} className="flex flex-1 flex-col gap-[2px]">

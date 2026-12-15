@@ -55,13 +55,13 @@ describe("the recaps", () => {
     expect(cars(1_000_000)).toBe(250);
   });
 
-  it("puts the circles not watched first, and a running year turns red again with more workouts", () => {
-    const so_far = { id: "2026", final: false, workouts: 150 };
-    const q3 = { id: "2026-Q3", final: true, workouts: 40 };
-    const y2025 = { id: "2025", final: true, workouts: 44 };
-    const seen = new Set([seenMark(so_far), seenMark(y2025)]);
-    expect(circleOrder([so_far, q3, y2025], seen).map((r) => r.id)).toEqual(["2026-Q3", "2026", "2025"]);
-    expect(seen.has(seenMark({ ...so_far, workouts: 151 }))).toBe(false);
+  it("puts the circles not watched first, and this year's turns red again with each new quarter", () => {
+    const ytd = { id: "2026", final: false, end: "2026-09-30" };
+    const y2025 = { id: "2025", final: true, end: "2025-12-31" };
+    const y2024 = { id: "2024", final: true, end: "2024-12-31" };
+    const seen = new Set([seenMark(ytd), seenMark(y2025)]);
+    expect(circleOrder([ytd, y2025, y2024], seen).map((r) => r.id)).toEqual(["2024", "2026", "2025"]);
+    expect(seen.has(seenMark({ ...ytd, end: "2026-12-31", final: true }))).toBe(false);
   });
 
   it("remembers what was watched", () => {
