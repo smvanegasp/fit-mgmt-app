@@ -10,7 +10,7 @@ import { PasscodeSheet } from "../components/PasscodeSheet";
 import { GameDots, SetGlyph, TypeLegend, groupColor } from "../components/Progression";
 import { TierIcon } from "../components/Tiers";
 import { TutorialStrip, type Tutorial } from "../components/TutorialStrip";
-import { YearWrapCard } from "../components/YearWrap";
+import { RecapCircles } from "../components/Recaps";
 import { useDesktop, usePublicSummary, useSession, useStartGuest } from "../hooks";
 import { streaks } from "../lib/progress";
 import { schemeText } from "../lib/sets";
@@ -99,7 +99,7 @@ export function WelcomePage() {
           <div className="space-y-6">
             {header}
             {data && <Stats data={data} today={today} />}
-            {data && <YearWrapCard source="public" who="Sergio" />}
+            {data && <RecapCircles source="public" who="Sergio" />}
             {note}
             <div className="space-y-3">{actions}</div>
           </div>
@@ -113,7 +113,7 @@ export function WelcomePage() {
         <div className="mx-auto max-w-lg space-y-6 px-6">
           {header}
           {data && <Stats data={data} today={today} />}
-          {data && <YearWrapCard source="public" who="Sergio" />}
+          {data && <RecapCircles source="public" who="Sergio" />}
           {data && <TrainingDays data={data} today={today} />}
           {data && <InTraining data={data} />}
           {note}

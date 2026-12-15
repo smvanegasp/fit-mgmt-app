@@ -332,13 +332,18 @@ export interface PublicSummary {
   lifts: { exerciseId: string; name: string; group: Group; load: Load; scheme: Scheme; times: number }[];
 }
 
-/** The year in review (stage 18c): totals only, also public for the welcome page. */
+/** One recap, a year or a quarter (stages 18c, 18d): totals only, also public for the welcome page. */
 export interface YearWrap {
+  /** "2026", "2026-Q2" */
+  id: string;
+  /** "2026", "Q2 2026" */
+  label: string;
+  kind: "year" | "quarter";
+  start: string;
+  end: string;
   year: number;
-  /** The year is over (last year's recap, shown in early January). */
+  /** The period is over (a year still running is "so far"). */
   final?: boolean;
-  /** Every training day of the log: the streak is replayed over the whole history. */
-  days: { date: string; type: string; cardio?: boolean }[];
   workouts: number;
   minutes: number;
   sets: number;
@@ -352,6 +357,14 @@ export interface YearWrap {
   rideOutputKj: number;
   rideMiles: number;
   cues: number;
+  /** The period before it, for "vs Q2" lines. */
+  compare?: { label: string; workouts: number; lbsMoved: number };
+}
+
+/** The story circles: every recap that's due, and every training day (the streak is replayed). */
+export interface Recaps {
+  days: { date: string; type: string; cardio?: boolean }[];
+  recaps: YearWrap[];
 }
 
 export interface SessionInfo {
@@ -398,8 +411,8 @@ export const api = {
 
   getSession: () => request<SessionInfo>("/session"),
   publicSummary: () => request<PublicSummary>("/public/summary"),
-  publicWrap: () => request<YearWrap>(`/public/wrap?today=${localIso().slice(0, 10)}`),
-  wrap: () => request<YearWrap>(`/wrap?today=${localIso().slice(0, 10)}`),
+  publicRecaps: () => request<Recaps>(`/public/wraps?today=${localIso().slice(0, 10)}`),
+  recaps: () => request<Recaps>(`/wraps?today=${localIso().slice(0, 10)}`),
   startGuest: () => request<SessionInfo>("/session/guest", { method: "POST" }),
   resetGuest: () => request<SessionInfo>("/session/guest/reset", { method: "POST" }),
   ownerLogin: (passcode: string) => request<SessionInfo>("/session/owner", json("POST", { passcode })),

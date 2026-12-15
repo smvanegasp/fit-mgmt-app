@@ -1,20 +1,26 @@
 /**
- * The year in review (Sergio, 2026-12-14: stories that recap a year of training, minimal): the
- * numbers each story shows, from `/api/wrap` and the training days. The streak is replayed over the
- * whole history up to the year's end, like everywhere else (lib/progress.ts).
+ * The recaps (Sergio, 2026-12-14: year-end stories, then story circles for every year and each
+ * finished quarter): the numbers each story shows, from `/api/wraps` and the training days. The
+ * streak is replayed over the whole history up to the period's end, like everywhere else
+ * (lib/progress.ts). Which circles were watched is kept on the phone.
  */
-import type { YearWrap } from "../api";
+import type { Recaps, YearWrap } from "../api";
 import { addDays, DAY_TYPES, streaks } from "./progress";
 import { STREAK_TIERS, tierAt, type Tier } from "./tiers";
 import { weekStart } from "./weeks";
 
-type Day = YearWrap["days"][number];
+type Day = Recaps["days"][number];
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export function yearDays(days: Day[], year: number): Day[] {
-  return days.filter((d) => d.date.startsWith(String(year)));
+/** The period's last day so far: its end, or today while it's still running. */
+function lastDay(period: Pick<YearWrap, "end">, today: string): string {
+  return period.end < today ? period.end : today;
+}
+
+export function periodDays(days: Day[], period: Pick<YearWrap, "start" | "end">): Day[] {
+  return days.filter((d) => d.date >= period.start && d.date <= period.end);
 }
 
 /** Days per day type, in the usual order (Push, Legs, Pull, Cardio, Custom, then mixed days), none left out. */
@@ -38,20 +44,20 @@ export function monthName(month: string): string {
   return MONTHS[Number(month.slice(5, 7)) - 1] ?? month;
 }
 
-export interface YearStreak {
-  /** The streak at the year's end (or today, for this year). */
+export interface PeriodStreak {
+  /** The streak at the period's end (or today, while it runs). */
   weeks: number;
   /** The longest run so far, over the whole log. */
   longest: number;
   tier: Tier | null;
-  /** Shields used on weeks of this year. */
+  /** Shields used on weeks of the period. */
   shieldsUsed: number;
 }
 
-export function yearStreak(days: Day[], year: number, today: string): YearStreak {
-  const end = `${year}-12-31` < today ? `${year}-12-31` : today;
+export function periodStreak(days: Day[], period: Pick<YearWrap, "start" | "end">, today: string): PeriodStreak {
+  const end = lastDay(period, today);
   const run = streaks(days.filter((d) => d.date <= end), end);
-  const first = weekStart(`${year}-01-01`);
+  const first = weekStart(period.start);
   return {
     weeks: run.current,
     longest: run.longest,
@@ -60,17 +66,22 @@ export function yearStreak(days: Day[], year: number, today: string): YearStreak
   };
 }
 
-/** Weeks from the first Monday on or before Jan 1 to the year's end (or today): the year as a grid. */
-export function yearWeeks(year: number, today: string): string[] {
-  const end = `${year}-12-31` < today ? `${year}-12-31` : today;
+/** The Mondays from the period's first week to its end (or today): the period as a grid. */
+export function periodWeeks(period: Pick<YearWrap, "start" | "end">, today: string): string[] {
+  const end = lastDay(period, today);
   const weeks: string[] = [];
-  for (let monday = weekStart(`${year}-01-01`); monday <= end; monday = addDays(monday, 7)) weeks.push(monday);
+  for (let monday = weekStart(period.start); monday <= end; monday = addDays(monday, 7)) weeks.push(monday);
   return weeks;
 }
 
 /** 1234567 -> "1,234,567". */
 export function grouped(n: number): string {
   return Math.round(n).toLocaleString("en-US");
+}
+
+/** +1234 -> "+1,234", -5 -> "−5". */
+export function signed(n: number): string {
+  return n > 0 ? `+${grouped(n)}` : n < 0 ? `−${grouped(-n)}` : "the same";
 }
 
 /** Hours, whole when there are many: 132.4 -> "132", 7.5 -> "7.5". */
@@ -83,4 +94,33 @@ export function hours(minutes: number): string {
 export const CAR_LB = 4000;
 export function cars(lbs: number): number {
   return Math.round(lbs / CAR_LB);
+}
+
+// ------------------------------------------------------------------ watched circles
+
+const SEEN_KEY = "gym.recapsSeen";
+
+/**
+ * A recap's watched mark. A period still running ("2026 so far") changes every week, so its mark
+ * holds the workouts it had: it turns red again once there's more to see.
+ */
+export function seenMark(recap: Pick<YearWrap, "id" | "final" | "workouts">): string {
+  return recap.final ? recap.id : `${recap.id}@${recap.workouts}`;
+}
+
+export function loadSeen(storage: Pick<Storage, "getItem"> = localStorage): Set<string> {
+  try {
+    return new Set(JSON.parse(storage.getItem(SEEN_KEY) ?? "[]") as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveSeen(seen: Set<string>, storage: Pick<Storage, "setItem"> = localStorage): void {
+  storage.setItem(SEEN_KEY, JSON.stringify([...seen].slice(-100)));
+}
+
+/** The circles in order: the ones not watched yet first (like stories everywhere), each group as the server sent them. */
+export function circleOrder<T extends Pick<YearWrap, "id" | "final" | "workouts">>(recaps: T[], seen: Set<string>): T[] {
+  return [...recaps.filter((r) => !seen.has(seenMark(r))), ...recaps.filter((r) => seen.has(seenMark(r)))];
 }

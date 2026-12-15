@@ -32,6 +32,19 @@ Sergio merges.
 | A way to say a lift doesn't count for progress (done lighter because safety gear was missing, like Dec 13). | A "Doesn't count for progress" checkbox on each exercise (while training and when editing a past workout), stored as `uncounted` on the entry: left out of the target game, ladders, top-weight chart, best set and "last time"; the target line and congrats hide when ticked; the exercise page marks the session "not counted". The day still counts for the streak. Dec 13 on production: Sergio ticks it in the workout's edit page. |
 | Going up on the main lift shouldn't cost the later exercises a point that day. | `history.excused_days`: the dates the workout's first lift went up (more weight or a higher rung); there a later exercise's miss keeps its count (`held`, a dashed ring on the ladder). Reaching the target still adds one. |
 
+## Stage 18d: the recaps as story circles (`stage-18d-wrap-circles`, Sergio 2026-12-14)
+
+Sergio, after 18c: recaps should come by themselves, 2025 should have one too, and they should feel like social-app stories with circles, with an updated recap every quarter.
+
+| Item | Done |
+|---|---|
+| Recaps without manual steps. | They always were: `app/wrap.py` works each one out from the log on every request; nothing is stored or scheduled. Now `GET /wraps` lists every recap that's due. |
+| A recap for 2025 (and every year). | One circle per year with workouts, newest first; this year's appears once it has 10 training days ("So far" until Dec 31). |
+| Story circles. | `RecapCircles` (`components/Recaps.tsx`) replaces the 18c card on Train and the welcome page: a row of circles (swipe sideways on phones, wrapped on computers), a red ring until watched and gray after (`gym.recapsSeen` on the phone; a running year turns red again once it has more workouts), the ones not watched first (the order is set when the page opens, so a circle doesn't jump after it's watched). A circle plays its stories, then the next circle's; the header names the recap and "2 of 5". |
+| A recap every quarter. | This year's finished quarters (Q1-Q3; Q4 is the year's recap) appear the day after they end, with the same stories over 3 months, a 14-week grid, and "vs" lines for workouts and lbs against the quarter before. Years compare with the year before. On Jan 1 last year's quarters fold into its year circle. |
+
+Checked: backend tests (`test_wrap.py`: totals, circle order, a quarter appearing the day after it ends, the new-year fold), frontend 109 tests (`lib/wrap.test.ts`: periods, seen marks, order), build; screenshots at 390x844 (dark, light), 820x1180 and 1440x900: the welcome page's circles on the local copy of the log (2026, Q3, Q2, Q1, 2025; read-only), a quarter's stories, playing on into the next circle, the watched rings; Train in a sample demo. Not tested: Sergio's phone.
+
 ## Stage 18c: the year recap (`stage-18c-year-wrap`, Sergio 2026-12-14)
 
 Sergio asked for a year recap like a music app's year-end stories, always reachable from Train and the home page, minimal.

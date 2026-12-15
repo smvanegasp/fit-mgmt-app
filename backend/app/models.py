@@ -494,14 +494,25 @@ class WrapLift(BaseModel):
     steps: int
 
 
-class YearWrap(BaseModel):
-    """The year in review (app/wrap.py): totals only, safe for the welcome page."""
+class WrapCompare(BaseModel):
+    """The period before a recap, for "vs Q2" lines."""
 
+    label: str
+    workouts: int
+    lbsMoved: int
+
+
+class YearWrap(BaseModel):
+    """One recap, a year or a quarter (app/wrap.py): totals only, safe for the welcome page."""
+
+    id: str  # "2026", "2026-Q2"
+    label: str  # "2026", "Q2 2026"
+    kind: Literal["year", "quarter"]
+    start: str
+    end: str
     year: int
-    # The year is over (the recap of last year, shown in early January).
+    # The period is over (a year still running is "so far").
     final: bool = False
-    # Every training day of the log (the streak is replayed in the app over the whole history).
-    days: list[PublicDay]
     workouts: int
     minutes: int
     sets: int
@@ -515,6 +526,15 @@ class YearWrap(BaseModel):
     rideOutputKj: int = 0
     rideMiles: float = 0
     cues: int = 0
+    compare: WrapCompare | None = None
+
+
+class Recaps(BaseModel):
+    """Every recap that's due (the story circles), and every training day of the log (the app
+    replays the streak over the whole history)."""
+
+    days: list[PublicDay]
+    recaps: list[YearWrap]
 
 
 DayKind = Literal["Push", "Legs", "Pull", "Upper", "Lower", "Full body", "Cardio"]
