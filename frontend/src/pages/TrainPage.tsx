@@ -6,6 +6,7 @@ import { BottomSheet } from "../components/BottomSheet";
 import { InfoTip } from "../components/InfoTip";
 import { PlanEditor } from "../components/PlanEditor";
 import { StreakCard, StreakCelebration } from "../components/Streak";
+import { YearWrapCard } from "../components/YearWrap";
 import { WorkoutTierCelebration } from "../components/Tiers";
 import { WorkoutCard } from "../components/WorkoutCard";
 import { useScreens } from "../components/Screens";
@@ -220,8 +221,10 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
   return (
     // Every tab starts its first block at the same height (Sergio, 2026-11-23): no margin on top.
     <div className="pb-28 [&>*:first-child]:mt-0">
+      {/* The year in review (Sergio, 2026-12-14): a slim card, the stories open full screen. */}
       {progress.data && (
-        <div className="mt-6">
+        <div className="mt-6 space-y-3">
+          <YearWrapCard source="session" who="you" />
           <StreakCard days={progress.data.days} today={today} />
         </div>
       )}

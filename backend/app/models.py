@@ -475,6 +475,48 @@ class PublicSummary(BaseModel):
     lifts: list[PublicLift]
 
 
+class WrapExercise(BaseModel):
+    exerciseId: str
+    name: str
+    sessions: int
+
+
+class WrapLift(BaseModel):
+    """A main lift over the year: its first target that year and its target now."""
+
+    exerciseId: str
+    name: str
+    load: Load
+    barLb: float = 0
+    start: Scheme
+    end: Scheme
+    # How many targets it went through that year.
+    steps: int
+
+
+class YearWrap(BaseModel):
+    """The year in review (app/wrap.py): totals only, safe for the welcome page."""
+
+    year: int
+    # The year is over (the recap of last year, shown in early January).
+    final: bool = False
+    # Every training day of the log (the streak is replayed in the app over the whole history).
+    days: list[PublicDay]
+    workouts: int
+    minutes: int
+    sets: int
+    reps: int
+    lbsMoved: int
+    busiestMonth: str | None = None
+    busiestMonthDays: int = 0
+    topExercises: list[WrapExercise]
+    lifts: list[WrapLift]
+    rides: int = 0
+    rideOutputKj: int = 0
+    rideMiles: float = 0
+    cues: int = 0
+
+
 DayKind = Literal["Push", "Legs", "Pull", "Upper", "Lower", "Full body", "Cardio"]
 
 

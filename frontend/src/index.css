@@ -35,6 +35,9 @@
   50% { text-shadow: 0 0 18px var(--ember-glow); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+/* The year in review: each story's bar fills, then the story slides in (stage 18c). */
+@keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes story-in { from { opacity: 0; transform: translateY(12px); } }
 
 @theme {
   --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
