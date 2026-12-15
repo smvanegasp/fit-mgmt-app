@@ -11,7 +11,8 @@ import re
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from statistics import median
 from typing import Any, Literal
 
 from app import db
@@ -29,15 +30,20 @@ Role = Literal["first", "later"]
 @dataclass
 class GameStep:
     """One session in the target game: "new" (first session, more weight, a deload, or more than
-    the target), "reached" (+1) or "missed" (-1); the track it was played on ("main", or "second"
+    the target; `up` when it was more weight or a higher rung), "reached" (+1), "missed" (-1) or
+    "held" (a miss on a day the first lift went up: no change); the track it was played on ("main", or "second"
     for a session much lighter than the main target: the same lift done second and lighter, like
     squat after deadlift); and that track's target and count after it."""
 
     date: str
-    result: Literal["new", "reached", "missed"]
+    result: Literal["new", "reached", "missed", "held"]
     target: Scheme
     times: int
     track: Track = "main"
+    up: bool = False
+
+
+Result = Literal["new", "reached", "missed", "held"]
 
 
 def workouts(space: str) -> list[dict[str, Any]]:
@@ -122,10 +128,10 @@ def role(workout: dict[str, Any], exercise_id: str) -> Role:
 
 
 def progression(sessions: list[tuple[str, Entry]], roles: list[Role] | None = None, want: Role | None = None,
-                style: Progression = "heavy") -> Streak | None:
+                style: Progression = "heavy", excused: frozenset[str] = frozenset()) -> Streak | None:
     """The target game after the last session (see replay). With `want`, the target of the track
     last played in that role: done second and lighter, the lift shows its lighter target."""
-    steps = list(replay(sessions, style))
+    steps = list(replay(sessions, style, excused))
     if not steps:
         return None
     track: Track = steps[-1].track
@@ -195,35 +201,42 @@ class _Game:
     def sync(self, written: Scheme, times: int, day: str) -> None:
         self.target, self.times, self.since = written, times, day
 
-    def play(self, day: str, entry: Entry, main: Scheme, style: Progression = "heavy") -> Literal["new", "reached", "missed"]:
-        """A session at or above the target's weight (or the first, or a deload)."""
+    def play(self, day: str, entry: Entry, main: Scheme, style: Progression = "heavy",
+             excused: bool = False) -> tuple[Result, bool]:
+        """A session at or above the target's weight (or the first, or a deload): its result, and
+        whether it went up (more weight or a higher rung). An excused miss keeps the count."""
         weight = main.weightLb or 0
         if self.target is None or weight != (self.target.weightLb or 0):
+            up = self.target is not None and weight > (self.target.weightLb or 0)
             self.target, self.times, self.since = main, 1, day  # first session, more weight, or a deload
-            return "new"
+            return "new", up
         if goes_up(main.sets, self.target.sets, style):
             # A step up the ladder (Sergio 2026-11-20: 5x4 then 3x5 is up): the new target.
             self.target, self.times, self.since = main, 1, day
-            return "new"
+            return "new", True
         if not reached(entry, self.target):
             if date.fromisoformat(day) - date.fromisoformat(self.since) > STALE:
                 # Not reached in two months (an old drop set read as straight sets held wide
                 # pull-ups for a year): what's done now is the target.
                 self.target, self.times, self.since = main, 1, day
-                return "new"
+                return "new", False
+            if excused:
+                return "held", False
             self.times = max(0, self.times - 1)
-            return "missed"
+            return "missed", False
         self.since = day
         self.times += 1
-        return "reached"
+        return "reached", False
 
 
-def replay(sessions: list[tuple[str, Entry]], style: Progression = "heavy") -> Iterator[GameStep]:
+def replay(sessions: list[tuple[str, Entry]], style: Progression = "heavy",
+           excused: frozenset[str] = frozenset()) -> Iterator[GameStep]:
     """Replay the target game over an exercise's (date, entry) sessions, oldest first, yielding
     each session's result. A session more than 10% lighter than the main target plays a second
     track (the lift done second and lighter that day, or a light day), unless the main target is
     stale. Where the log has Sergio's own written target for the session's top weight, it's the
-    truth: the count syncs to it before the session's result is applied."""
+    truth: the count syncs to it before the session's result is applied. On an `excused` date (the
+    day's first lift went up, Sergio 2026-12-08), a miss keeps the count."""
     games: dict[Track, _Game] = {"main": _Game(), "second": _Game()}
     for day, entry in sessions:
         main = scheme(entry)
@@ -242,8 +255,62 @@ def replay(sessions: list[tuple[str, Entry]], style: Progression = "heavy") -> I
                 break
         if track == "second" and game.since and date.fromisoformat(day) - date.fromisoformat(game.since) > STALE:
             game.target = None  # the lighter work from months ago doesn't count
-        result = game.play(day, entry, main, style)
-        yield GameStep(date=day, result=result, target=game.target, times=game.times, track=track)
+        result, up = game.play(day, entry, main, style, day in excused)
+        yield GameStep(date=day, result=result, target=game.target, times=game.times, track=track, up=up)
+
+
+def counted(done: list[tuple[dict[str, Any], Entry]]) -> list[tuple[dict[str, Any], Entry]]:
+    """The sessions that count for progress: not marked as done lighter for a reason."""
+    return [(w, e) for w, e in done if not e.uncounted]
+
+
+def excused_days(every: list[dict[str, Any]], exercises: dict[str, Exercise] | None = None) -> frozenset[str]:
+    """The dates the workout's first lift went up (more weight or a higher rung). Going up is hard
+    enough: the later exercises that day don't lose their count for a miss (Sergio, 2026-12-08)."""
+    firsts: dict[str, set[str]] = defaultdict(set)  # exercise -> dates it was the first lift
+    for w in every:
+        entries = w.get("entries", [])
+        first = next((e for e in entries if e.get("sets")), None)
+        if first:
+            firsts[first["exerciseId"]].add(w["date"])
+    days: set[str] = set()
+    for exercise_id, dates in firsts.items():
+        done = counted([(w, e) for w in every if (e := merged_entry(w, exercise_id)) is not None])
+        sessions = [(w["date"], e) for w, e in done]
+        style = infer_style(sessions, (exercises or {}).get(exercise_id))
+        days.update(step.date for step in replay(sessions, style) if step.up and step.date in dates)
+    return frozenset(days)
+
+
+_SET_LAP = re.compile(r"^(?:Set (\d+)|Drop set) · (.+)$")
+REST_WORKOUTS = 3  # the last workouts with laps for it
+REST_MAX = timedelta(minutes=15)  # a longer gap is a break, not a rest
+
+
+def rest_seconds(done: list[dict[str, Any]], names: set[str]) -> int | None:
+    """The usual time between two sets of an exercise (the rest plus the set), from the stopwatch
+    laps of its last 3 workouts: logging a set ends a lap labeled "Set 2 · Weighted dips". Only
+    laps between two of its sets count; the median, to 5 seconds."""
+    gaps: list[float] = []
+    used = 0
+    for w in reversed(done):
+        found = []
+        laps = w.get("laps") or []
+        for before, lap in zip(laps, laps[1:]):
+            prev, this = _SET_LAP.match(before.get("label") or ""), _SET_LAP.match(lap.get("label") or "")
+            if not (prev and this and this.group(1) and int(this.group(1)) >= 2):
+                continue
+            if prev.group(2) not in names or this.group(2) not in names:
+                continue
+            gap = datetime.fromisoformat(lap["at"]) - datetime.fromisoformat(before["at"])
+            if timedelta(0) < gap <= REST_MAX:
+                found.append(gap.total_seconds())
+        if found:
+            gaps += found
+            used += 1
+            if used == REST_WORKOUTS:
+                break
+    return int(round(median(gaps) / 5) * 5) if gaps else None
 
 
 def best_drop(sessions: list[tuple[str, Entry]]) -> DatedSets | None:
@@ -259,10 +326,12 @@ def best_drop(sessions: list[tuple[str, Entry]]) -> DatedSets | None:
 
 
 def summary(space: str, exercise_id: str, exclude: str | None = None, want: Role | None = None,
-            exercise: Exercise | None = None) -> tuple[LastTime | None, Streak | None, list[DatedPhoto], DatedSets | None]:
+            exercise: Exercise | None = None, exercises: dict[str, Exercise] | None = None) -> tuple[LastTime | None, Streak | None, list[DatedPhoto], DatedSets | None,
+                                                       int | None]:
     """Last session, target game, photos and best drop set for an exercise, ignoring the workout
-    being edited. With `want` (its role in today's workout), "last time" and the target come from
-    the sessions where it had that role, when there are any."""
+    being edited, plus the usual rest between its sets. With `want` (its role in today's workout),
+    "last time" and the target come from the sessions where it had that role, when there are any.
+    Sessions marked uncounted are left out of all but the photos and the rest."""
     every = workouts(space)
     edited = next((w for w in every if w.get("id") == exclude), None)
     # Editing a past workout: only what came before it counts (its "last time" and its target then).
@@ -273,16 +342,23 @@ def summary(space: str, exercise_id: str, exclude: str | None = None, want: Role
         and (e := merged_entry(w, exercise_id)) is not None
     ]
     if not done:
-        return None, None, [], None
+        return None, None, [], None, None
+    names = {exercise.name, *exercise.aliases} if exercise else set()
+    rest = rest_seconds([w for w, _ in done], names) if names else None
+    # Setup photos only: a Peloton summary screenshot is a record of that ride, not how to set up.
+    photos = [DatedPhoto(**p.model_dump(), date=w["date"]) for w, e in reversed(done) for p in e.photos
+              if p.kind != "screenshot"][:12]
+    done = counted(done)
+    if not done:
+        return None, None, photos, None, rest
     roles = [role(w, exercise_id) for w, _ in done]
     same = [d for d, r in zip(done, roles) if r == want]
     workout, entry = (same or done)[-1]
     last = LastTime(workoutId=workout["id"], date=workout["date"], entry=entry)
-    # Setup photos only: a Peloton summary screenshot is a record of that ride, not how to set up.
-    photos = [DatedPhoto(**p.model_dump(), date=w["date"]) for w, e in reversed(done) for p in e.photos
-              if p.kind != "screenshot"][:12]
     sessions = [(w["date"], e) for w, e in done]
-    return last, progression(sessions, roles, want, infer_style(sessions, exercise)), photos, best_drop(sessions)
+    style = infer_style(sessions, exercise)
+    excused = excused_days([w for w in every if w.get("id") != exclude], exercises)
+    return last, progression(sessions, roles, want, style, excused), photos, best_drop(sessions), rest
 
 
 def usage(space: str) -> dict[str, tuple[str, int]]:
@@ -343,4 +419,4 @@ def exercise_history(space: str, exercise_id: str) -> ExerciseHistory:
         for w, e in reversed(done)
     ]
     photos = [DatedPhoto(**p.model_dump(), date=w["date"]) for w, e in reversed(done) for p in e.photos]
-    return ExerciseHistory(sessions=sessions, photos=photos, best=best_set([(w["date"], e) for w, e in done]))
+    return ExerciseHistory(sessions=sessions, photos=photos, best=best_set([(w["date"], e) for w, e in counted(done)]))

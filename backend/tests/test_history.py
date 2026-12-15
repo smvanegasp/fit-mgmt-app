@@ -136,3 +136,58 @@ def test_a_reps_target_reached_at_more_sets_keeps_counting() -> None:
                 for i, n in enumerate([4, 5, 4, 5], start=1)]
     reps = progression(sessions, style="reps")
     assert reps and reps.scheme.sets == [8, 8, 8, 8] and reps.times == 4 and reps.style == "reps"
+
+
+def test_a_miss_on_an_excused_day_keeps_the_count() -> None:
+    target = lift([(4, 4, 115)])
+    miss = lift([(3, 4, 115), (1, 3, 115)])
+    sessions = [(f"2026-10-{10 + i:02d}", e) for i, e in enumerate([target, target, miss])]
+    held = progression(sessions, excused=frozenset({"2026-10-12"}))
+    assert held.times == 2
+    assert progression(sessions).times == 1  # an ordinary miss still takes one away
+
+
+def _workout(day: str, *entries: Entry, laps: list[dict] | None = None) -> dict:
+    return {"id": f"{day}-1", "date": day, "startedAt": f"{day}T18:00:00",
+            "entries": [e.model_dump() for e in entries], "laps": laps or []}
+
+
+def press(sets: list[tuple[int, int, float]]) -> Entry:
+    return lift(sets).model_copy(update={"exerciseId": "press"})
+
+
+def test_the_first_lift_going_up_excuses_the_day() -> None:
+    from app.history import excused_days
+
+    every = [
+        _workout("2026-10-10", lift([(5, 5, 170)]), press([(3, 8, 50)])),
+        _workout("2026-10-12", lift([(5, 5, 175)]), press([(3, 6, 50)])),  # squat up: press's miss is excused
+        _workout("2026-10-14", lift([(5, 5, 175)]), press([(3, 6, 50)])),  # same weight: not excused
+    ]
+    assert excused_days(every) == frozenset({"2026-10-12"})
+
+
+def test_uncounted_sessions_are_left_out() -> None:
+    from app.history import counted
+
+    light = lift([(5, 5, 95)]).model_copy(update={"uncounted": True})
+    done = [({"date": "2026-10-10"}, lift([(5, 5, 175)])), ({"date": "2026-10-12"}, light)]
+    assert [w["date"] for w, _ in counted(done)] == ["2026-10-10"]
+
+
+def test_rest_is_the_median_time_between_its_sets() -> None:
+    from app.history import rest_seconds
+
+    laps = [
+        {"at": "2026-10-10T18:10:00", "label": "Set 1 · Back squat"},
+        {"at": "2026-10-10T18:13:00", "label": "Set 2 · Back squat"},  # 3:00
+        {"at": "2026-10-10T18:16:30", "label": "Set 3 · Squat"},  # 3:30, an old name (alias)
+        {"at": "2026-10-10T18:50:00", "label": "Set 4 · Back squat"},  # 33 min: a break
+        {"at": "2026-10-10T18:53:00", "label": "Set 1 · Bench press"},
+        {"at": "2026-10-10T18:55:00", "label": "Set 2 · Bench press"},  # another exercise
+    ]
+    older = [{"at": "2026-10-08T18:10:00", "label": "Set 1 · Back squat"},
+             {"at": "2026-10-08T18:14:00", "label": "Set 2 · Back squat"}]  # 4:00
+    names = {"Back squat", "Squat"}
+    assert rest_seconds([_workout("2026-10-08", laps=older), _workout("2026-10-10", laps=laps)], names) == 210
+    assert rest_seconds([_workout("2026-10-10")], names) is None

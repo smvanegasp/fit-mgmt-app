@@ -24,6 +24,20 @@ Sergio merges.
 | 6c | `stage-6c-domain` | ACM for `gym.sergiovanegas.com`; Sergio adds 2 CNAMEs at Hostinger. | Site loads on the domain |
 | 7 | (no branch: data only) | `import_whatsapp.py --profile gym --table fit --space main`: dry run, then real. Verify counts and dates; guests see the history. PITR on before writing. | Sergio checks Progress on their phone |
 
+## Stage 18b: in-app feedback (`stage-18b-feedback`, 3 notes from Sergio, 2026-12-08 to 12-14)
+
+| Item | Done |
+|---|---|
+| Show how long Sergio usually rests between sets of each exercise, small, next to its name while training. | `restS` in the exercise summary (`history.rest_seconds`): laps between two of its sets ("Set 2 · Back squat" after set 1, matched by name or alias) in its last 3 workouts with laps, gaps over 15 min dropped, the median to 5 s. "~3:00 rest" next to the name (reps exercises). It's rest plus the set, as the laps measure it. |
+| A way to say a lift doesn't count for progress (done lighter because safety gear was missing, like Dec 13). | A "Doesn't count for progress" checkbox on each exercise (while training and when editing a past workout), stored as `uncounted` on the entry: left out of the target game, ladders, top-weight chart, best set and "last time"; the target line and congrats hide when ticked; the exercise page marks the session "not counted". The day still counts for the streak. Dec 13 on production: Sergio ticks it in the workout's edit page. |
+| Going up on the main lift shouldn't cost the later exercises a point that day. | `history.excused_days`: the dates the workout's first lift went up (more weight or a higher rung); there a later exercise's miss keeps its count (`held`, a dashed ring on the ladder). Reaching the target still adds one. |
+
+## Stage 18c: the year recap (`stage-18c-year-wrap`, Sergio 2026-12-14)
+
+Planned: a minimal "year in review" as full-screen stories (days trained, day types, sets/reps/lbs,
+hours, most-done exercises, strength from January to now, the streak), opened from a slim card on
+Train and on the welcome page (visitors see Sergio's year). Its own PR after 18b.
+
 ## Stage 18a: in-app feedback (`stage-18a-feedback`, 3 notes from Sergio, 2026-12-03)
 
 | Item | Done |

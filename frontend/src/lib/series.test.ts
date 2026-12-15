@@ -23,6 +23,12 @@ describe("topSeries", () => {
     expect(s.points.map((p) => p.value)).toEqual([90]);
   });
 
+  it("leaves out sessions marked as not counting", () => {
+    const light = { ...session("2026-12-13", [{ reps: 5, weightLb: 95 }]), entry: { exerciseId: "x", sets: [{ reps: 5, weightLb: 95 }], uncounted: true } };
+    const s = topSeries([session("2026-12-10", [{ reps: 5, weightLb: 175 }]), light], { load: "barbell", measure: "reps", barLb: 45 })!;
+    expect(s.points.map((p) => p.value)).toEqual([175]);
+  });
+
   it("uses reps or seconds for body-weight work, and nothing for runs", () => {
     expect(topSeries([session("2026-10-01", [{ reps: 8 }, { reps: 10 }])], { load: "bodyweight", measure: "reps", barLb: 0 })!.points[0].value).toBe(10);
     expect(topSeries([session("2026-10-01", [{ seconds: 20 }])], { load: "none", measure: "seconds", barLb: 0 })!.title).toBe("Longest hold");
