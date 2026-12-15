@@ -63,11 +63,11 @@ export function usePublicSummary() {
   return useQuery({ queryKey: ["public-summary"], queryFn: api.publicSummary, staleTime: 5 * 60_000 });
 }
 
-/** The year in review: Sergio's (public, for the welcome page) or the session's own log. */
-export function useYearWrap(source: "public" | "session") {
+/** The recaps (story circles): Sergio's (public, for the welcome page) or the session's own log. */
+export function useRecaps(source: "public" | "session") {
   return useQuery({
-    queryKey: source === "public" ? ["public-wrap"] : ["workouts", "wrap"],
-    queryFn: source === "public" ? api.publicWrap : api.wrap,
+    queryKey: source === "public" ? ["public-recaps"] : ["workouts", "recaps"],
+    queryFn: source === "public" ? api.publicRecaps : api.recaps,
     staleTime: 5 * 60_000,
   });
 }

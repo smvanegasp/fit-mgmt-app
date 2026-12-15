@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter, Query
 
 from app import progress, wrap
-from app.models import PublicDay, PublicLift, PublicSummary, YearWrap
+from app.models import PublicDay, PublicLift, PublicSummary, Recaps
 from app.routers.exercises import all_exercises
 from app.sandbox import OWNER_SPACE
 
@@ -25,8 +25,7 @@ def summary() -> PublicSummary:
     return PublicSummary(days=days, lifts=lifts)
 
 
-@router.get("/wrap")
-def public_wrap(today: str = Query(default_factory=lambda: date.today().isoformat(), pattern=r"^\d{4}-\d{2}-\d{2}$"),
-                year: int | None = Query(None, ge=2000, le=2100)) -> YearWrap:
-    """Sergio's year in review for the welcome page: totals only (no notes, photos or workouts)."""
-    return wrap.year_wrap(OWNER_SPACE, all_exercises(OWNER_SPACE), today, year)
+@router.get("/wraps")
+def public_wraps(today: str = Query(default_factory=lambda: date.today().isoformat(), pattern=r"^\d{4}-\d{2}-\d{2}$")) -> Recaps:
+    """Sergio's recaps for the welcome page: totals only (no notes, photos or workouts)."""
+    return wrap.recaps(OWNER_SPACE, all_exercises(OWNER_SPACE), today)

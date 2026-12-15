@@ -195,9 +195,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 17e | Harder streak tiers (Spark 8 ... Eternal 208 weeks); the shield InfoTips explain the Jan 1 reset | #72, #73 |
 | 18a | Feedback: "Went up" for more weight waits for 3 working sets at it; no zooming in the app; the target line counts today's hit like the dots | #77 |
 | 18b | Feedback: the usual rest between sets next to each exercise while training (from the laps); a "Doesn't count for progress" checkbox per exercise; a miss doesn't count on a day the first lift went up | #80 |
-| 18c | The year in review: full-screen stories (days and the year grid, the day-type split, lbs/sets/reps, hours, the most-done exercises, targets beaten, the streak, rides and cues), from a card on Train and on the welcome page (Sergio's year); `GET /wrap`, `GET /public/wrap` | (open) |
+| 18c | The year in review: full-screen stories (days and the year grid, the day-type split, lbs/sets/reps, hours, the most-done exercises, targets beaten, the streak, rides and cues), from a card on Train and on the welcome page (Sergio's year); `GET /wrap`, `GET /public/wrap` | #81 |
+| 18d | The recaps as story circles: one per year (2025, 2026 so far, ...) and one per finished quarter of this year, worked out from the log on each request (no manual step), red until watched (kept on the phone), playing one after the other; quarters compare with the one before; `GET /wraps`, `GET /public/wraps` replace `/wrap` | (open) |
 
-**Where things stand (2026-12-14):** PRs up to #77 are merged and live; stages 18b (in-app feedback, #80) and 18c (the year recap stories) are the open PRs. The notes below on stage 10a are kept for context.
+**Where things stand (2026-12-14):** PRs up to #81 are merged and live; stage 18d (the recaps as story circles) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -422,7 +423,7 @@ frontend/
 | Area | Endpoints |
 |---|---|
 | Health | `GET /health` (no session needed) |
-| Public | `GET /public/summary` (no session; the welcome page): training days `{date, type}` and the main lifts' current targets only · `GET /public/wrap?today=[&year=]` (no session): Sergio's year in review, totals only |
+| Public | `GET /public/summary` (no session; the welcome page): training days `{date, type}` and the main lifts' current targets only · `GET /public/wraps?today=` (no session): Sergio's recaps, totals only |
 | Feedback | `POST /feedback {text, page, photos?}` (owner or guest; 10/hour per IP, 200/day; up to 3 screenshots, copied to `feedback/<id>-<n>`, readable by the owner only) · `GET /feedback` (owner) · `PATCH /feedback/{id} {status?, text?}` (status: owner; text: the owner or whoever wrote it). Stored in `SPACE#feedback`, outside every sandbox, no TTL |
 | Session | `GET /session` · `POST /session/guest` · `POST /session/guest/reset[?sample=true]` · `POST /session/owner {passcode}` · `DELETE /session`. Everything else needs a session (401). Demos: 20/hour per IP (1000 locally), 500/hour total; 3 wrong passcodes pause owner login on that network for an hour (10/hour globally); guests upload at most 40 photos a day; the cue check and Peloton reads: 20 a day per demo each, 300 a day across all demos (429 past that) |
 | Peloton | `POST /peloton/read {key}` (an uploaded photo -> `{discipline?, title?, instructor?, minutes?, outputKj?, distanceMi?, calories?, avgWatts?, avgCadence?, avgResistance?, avgSpeedMph?}`; capped in demos, 503 without `GROQ_API_KEY`, 502 + "Peloton read failed" log line when Groq fails) |
@@ -434,7 +435,7 @@ frontend/
 | Cues | `POST /exercises/{id}/notes {text, date, section?}` · `PATCH /exercises/{id}/notes/{noteId} {text?, hidden?, section?, rank?}` · `DELETE` (same path) · `POST /exercises/{id}/cue-check {note}` (suggestion `{action: add|update|none, noteId?, text?, section?}`; 503 without `GROQ_API_KEY`) |
 | Workouts | `GET /workouts?limit=` (newest first) · `GET/PUT/DELETE /workouts/{id}` (PUT keeps id, date, source; label recomputed) |
 | In progress | `GET /active` · `POST /active {startedAt}` (keeps an existing one) · `PUT /active` (autosave; startedAt fixed) · `POST /active/finish {endedAt}` · `DELETE /active` |
-| Year in review | `GET /wrap?today=[&year=]` (`app/wrap.py`, stage 18c): the year (this one, or the last while this one has under 10 training days; `final` when it's over), every training day (the app replays the streak), workouts, minutes, sets, reps, lbs moved (bar added, both hands for `each`, added weight only for dips and chin-ups), the busiest month, the 3 most-done exercises (warm-up aside), each main lift's first and current target that year, rides (kJ, miles) and cues written. Totals only, so the welcome page shows it too |
+| Recaps | `GET /wraps?today=` (`app/wrap.py`, stages 18c-18d): `{days, recaps}`: every training day (the app replays the streak) and every recap that's due, in circle order: this year so far (once it has 10 training days), this year's finished quarters newest first (a quarter appears the day after it ends; Q4 is the year's own), then past years newest first (on Jan 1 last year's quarters fold into it). Each recap `{id, label, kind: year|quarter, start, end, final, workouts, minutes, sets, reps, lbsMoved (bar added, both hands for `each`, added weight only for dips and chin-ups), busiestMonth, topExercises (3, warm-up aside), lifts (each main lift's first and last target in the period), rides, rideOutputKj, rideMiles, cues, compare?: {label, workouts, lbsMoved} (the period before)}`. Worked out from the log on every request, nothing stored. Totals only, so the welcome page shows them too |
 | Body weight | `GET /body` (oldest first) · `PUT /body/{date} {weightLb}` (one per day, replaces) · `DELETE /body/{date}` |
 | Photos | `POST /photos` (multipart photo + thumb, resized on the phone) · `GET /photos/{space}/{id}[?size=thumb]` |
 
