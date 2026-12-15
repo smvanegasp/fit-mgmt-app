@@ -93,6 +93,9 @@ class Entry(BaseModel):
     peloton: Peloton | None = None
     # Marked done during the workout (it folds away); dropped when the workout is saved.
     done: bool | None = None
+    # Done lighter for a reason (missing safety gear, Sergio 2026-12-13): left out of the target game,
+    # ladders, charts and bests. Still a training day.
+    uncounted: bool | None = None
 
     def logged(self) -> bool:
         """Anything recorded (a workout starts with its usual exercises filled in, not all get done)."""
@@ -297,6 +300,8 @@ class ExerciseSummary(BaseModel):
     photos: list[DatedPhoto] = Field(default_factory=list)
     # The drop-set ladder with the most total reps so far (dips, chin-ups).
     bestDrop: DatedSets | None = None
+    # The usual time between two of its sets (rest + the set), from the stopwatch laps.
+    restS: int | None = None
 
 
 class SessionType(BaseModel):
@@ -347,8 +352,9 @@ class ProgressDay(BaseModel):
 class StepSession(BaseModel):
     date: str
     workoutId: str
-    # "new" = the session that set this target (counts as the first time).
-    result: Literal["new", "reached", "missed"]
+    # "new" = the session that set this target (counts as the first time); "held" = a miss on a
+    # day the first lift went up, which keeps the count.
+    result: Literal["new", "reached", "missed", "held"]
 
 
 class Step(BaseModel):

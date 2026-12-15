@@ -193,9 +193,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 17c | `custom` exercise group (one-offs), last everywhere; a Custom workout's picker opens on it | #70 |
 | 17d | 5 shields a year instead of 3 (Sergio's streak: 31 weeks, was 9) | #71 |
 | 17e | Harder streak tiers (Spark 8 ... Eternal 208 weeks); the shield InfoTips explain the Jan 1 reset | #72, #73 |
-| 18a | Feedback: "Went up" for more weight waits for 3 working sets at it; no zooming in the app; the target line counts today's hit like the dots | (open) |
+| 18a | Feedback: "Went up" for more weight waits for 3 working sets at it; no zooming in the app; the target line counts today's hit like the dots | #77 |
+| 18b | Feedback: the usual rest between sets next to each exercise while training (from the laps); a "Doesn't count for progress" checkbox per exercise; a miss doesn't count on a day the first lift went up | (open) |
 
-**Where things stand (2026-12-04):** PRs up to #73 are merged and live; stage 18a (in-app feedback) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-12-14):** PRs up to #77 are merged and live; stage 18b (in-app feedback) is the open PR, and 18c (the year recap stories) is next (see the backlog). The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -337,8 +338,9 @@ frontend/
   20 min warm-up + 40 min first exercise, and ends with its last message), `label` ("Push",
   "Squat + Climb"...), `notes`, `photos` `[{key, caption}]`, `source` (`whatsapp` / `app`), and
   `entries` in order, each `{exerciseId, sets?, targets?, notes?, photos?, problems?, segments?,
-  distanceMi?, minutes?, peloton?, done?}` (`peloton`: the class stats read from the screenshot in
-  `photos`, see the Peloton API). A new workout starts with the `warm-up` (catalog, measure `time`:
+  distanceMi?, minutes?, peloton?, done?, uncounted?}` (`peloton`: the class stats read from the screenshot in
+  `photos`, see the Peloton API; `uncounted`: done lighter for a reason, like missing safety gear, stage 18b: left
+  out of the target game, ladders, the top-weight chart, best set and "last time"; still a training day). A new workout starts with the `warm-up` (catalog, measure `time`:
   only `minutes`) and the day's usual exercises filled in (stage 9b); `POST /active/finish` drops
   entries with nothing logged and the `done` flag (it only folds an exercise during the workout):
   - **set** `{reps?, weightLb?, each?, seconds?, drop?, detail?}`. `weightLb` is **as written**:
@@ -365,6 +367,8 @@ frontend/
     exercise's `role` in today's workout (`first` lift or `later`) and returns the target and "last
     time" of the sessions with that role. Ladders show only the main track. Replayed over the whole
     history; where the log has their written target for that weight, it syncs to their count first.
+    **On a day the first lift went up** (more weight or a higher rung; stage 18b, `history.excused_days`),
+    a later exercise's miss keeps its count (result `held`, a dashed ring on the ladder).
   - **problems** (bouldering) `[{grade, color?, result: sent|attempted, count?, attempts?, note?}]`;
     **segments** (treadmill) `[{mph, minutes}]` plus `distanceMi`.
 - **`NOTE#<exerciseId>#<date>#<id>`**: the technique log. `text` (English), `original` (what
@@ -425,7 +429,7 @@ frontend/
 | Day types | `GET /session-types` (label, usual exercises in order, last date, sessions) |
 | Plans | `GET /plans/history` (every saved version newest first: `{savedAt, start, weeks}`) · `GET /plans?today=` (`{weeks: [{id, name, days: [{id, name, kind, exercises}]}], current, saved}`: week types in rotation order, this week's id; read off the log until saved) · `PUT /plans?today= {weeks, current?}` (`current` = "this week is ...": anchors the rotation at this week) |
 | Exercise page | `GET /exercises/{id}/history` (sessions newest first, each with `role`: the day's first lift or `later`; all photos, best set) · `PATCH /exercises/{id} {name?, group?, stepLb?}` (old name stays an alias; `stepLb` 2.5 or 5 is the weight stepper's step) · `POST /exercises/{id}/merge {into}` (sessions and cues move; the duplicate is hidden) |
-| Exercises | `GET /exercises` (catalog + custom, with `lastDone`, `timesDone`) · `POST /exercises` · `GET /exercises/{id}/summary[?exclude=workoutId&role=first|later]` (cues, last, streak = target game, photos, bestDrop; `role` = today's first lift or a later one) |
+| Exercises | `GET /exercises` (catalog + custom, with `lastDone`, `timesDone`) · `POST /exercises` · `GET /exercises/{id}/summary[?exclude=workoutId&role=first|later]` (cues, last, streak = target game, photos, bestDrop, `restS`: the median time between two of its sets in its last 3 workouts with laps, matched by lap label and the exercise's name or aliases; `role` = today's first lift or a later one) |
 | Cues | `POST /exercises/{id}/notes {text, date, section?}` · `PATCH /exercises/{id}/notes/{noteId} {text?, hidden?, section?, rank?}` · `DELETE` (same path) · `POST /exercises/{id}/cue-check {note}` (suggestion `{action: add|update|none, noteId?, text?, section?}`; 503 without `GROQ_API_KEY`) |
 | Workouts | `GET /workouts?limit=` (newest first) · `GET/PUT/DELETE /workouts/{id}` (PUT keeps id, date, source; label recomputed) |
 | In progress | `GET /active` · `POST /active {startedAt}` (keeps an existing one) · `PUT /active` (autosave; startedAt fixed) · `POST /active/finish {endedAt}` · `DELETE /active` |

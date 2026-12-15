@@ -115,7 +115,7 @@ export function ExercisePage({ exerciseId, onClose }: { exerciseId: string; onCl
                     <button type="button" onClick={() => screens.openWorkout(s.workoutId)} className="flex w-full items-center gap-3 py-2.5 text-left">
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-medium">
-                          {friendlyDate(s.date)} <span className="font-normal text-stone-500">· {dayType(s.label)}</span>
+                          {friendlyDate(s.date)} <span className="font-normal text-stone-500">· {dayType(s.label)}{s.entry.uncounted ? " · not counted" : ""}</span>
                         </div>
                         <div className="text-sm text-stone-600">
                           {work.length > 0 && summarizeSets(work, exercise.load)}

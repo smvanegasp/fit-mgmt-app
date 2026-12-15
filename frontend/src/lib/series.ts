@@ -54,7 +54,8 @@ export function topSeries(sessions: { date: string; workoutId: string; entry: En
   const weighted = WEIGHTED.has(exercise.load);
   const seconds = exercise.measure === "seconds";
   const points: Point[] = [];
-  for (const s of [...mainSessions(sessions)].sort((a, b) => a.date.localeCompare(b.date))) {
+  const counted = sessions.filter((s) => !s.entry.uncounted);
+  for (const s of [...mainSessions(counted)].sort((a, b) => a.date.localeCompare(b.date))) {
     const work = (s.entry.sets ?? []).filter((x) => !x.drop && !x.detail);
     const value = Math.max(0, ...work.map((x) => (weighted ? x.weightLb : seconds ? x.seconds : x.reps) ?? 0));
     if (value > 0) points.push({ date: s.date, value, workoutId: s.workoutId });

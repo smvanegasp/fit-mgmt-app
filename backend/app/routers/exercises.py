@@ -142,7 +142,8 @@ def exercise_history(exercise_id: str, space: str = Depends(current_space)) -> E
 @router.get("/{exercise_id}/progress", response_model_exclude_none=True)
 def exercise_progress(exercise_id: str, space: str = Depends(current_space)) -> Lift:
     """The exercise page's progression ladder: each target and the sessions spent on it."""
-    return progress.ladder(history.workouts(space), get_exercise(space, exercise_id))
+    every = history.workouts(space)
+    return progress.ladder(every, get_exercise(space, exercise_id), history.excused_days(every, all_exercises(space)))
 
 
 @router.get("/{exercise_id}/summary", response_model_exclude_none=True)
@@ -151,9 +152,10 @@ def exercise_summary(exercise_id: str, exclude: str | None = None, role: history
     """What the Train screen shows when an exercise is added: cues, last time, the streak. `role`:
     whether it's today's first lift or a later one (a lift done second is lighter)."""
     exercise = get_exercise(space, exercise_id)
-    last, streak, photos, best = history.summary(space, exercise_id, exclude=exclude, want=role, exercise=exercise)
+    last, streak, photos, best, rest = history.summary(space, exercise_id, exclude=exclude, want=role, exercise=exercise,
+                                                       exercises=all_exercises(space))
     return ExerciseSummary(exercise=exercise, cues=cues(space, exercise_id), last=last, streak=streak, photos=photos,
-                           bestDrop=best)
+                           bestDrop=best, restS=rest)
 
 
 @router.post("/{exercise_id}/notes", status_code=status.HTTP_201_CREATED)

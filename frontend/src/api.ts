@@ -91,6 +91,8 @@ export interface Entry {
   peloton?: Peloton;
   /** Marked done during the workout (it folds away); dropped when it's saved. */
   done?: boolean;
+  /** Done lighter for a reason (missing safety gear): left out of targets, ladders, charts and bests. */
+  uncounted?: boolean;
 }
 
 /** A stopwatch lap: when it ended and what it was ("Set 2 · Weighted dips"). */
@@ -193,6 +195,8 @@ export interface ExerciseSummary {
   photos: (Photo & { date: string })[];
   /** The drop-set ladder with the most total reps so far. */
   bestDrop?: { date: string; sets: SetData[] };
+  /** The usual time between two of its sets (rest + the set), from the stopwatch laps. */
+  restS?: number;
 }
 
 export interface ExerciseSession {
@@ -225,7 +229,7 @@ export interface ProgressDay {
  * the session that set it). Light days aren't listed. */
 export interface Step {
   scheme: Scheme;
-  sessions: { date: string; workoutId: string; result: "new" | "reached" | "missed" }[];
+  sessions: { date: string; workoutId: string; result: "new" | "reached" | "missed" | "held" }[];
   /** The count when the step ended (or now, for the current one); 3 = done. */
   times: number;
 }

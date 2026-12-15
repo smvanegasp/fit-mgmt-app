@@ -126,7 +126,7 @@ export function ProgressionLadder({ lift, color, load, today, onOpenWorkout }: {
       <h2 className="flex items-center gap-1 font-semibold">
         Progression
         <InfoTip title="Progression">
-          Each row is a target, newest first: columns are sets, squares are reps. Dots are sessions: filled hit it, a ring missed.
+          Each row is a target, newest first: columns are sets, squares are reps. Dots are sessions: filled hit it, a ring missed, a dashed ring missed on a day the first lift went up (not counted).
         </InfoTip>
       </h2>
       <ol className="mt-2 space-y-1">
@@ -173,8 +173,8 @@ function SessionDots({ step, color, onOpen }: { step: Step; color: string; onOpe
       {step.sessions.map((s) => (
         // A 20px tap target around an 8px dot.
         <button key={s.date} type="button" onClick={() => onOpen(s.workoutId)} className="grid size-5 place-items-center"
-          aria-label={`${s.date}: ${s.result === "missed" ? "missed" : "reached"}`}>
-          <span className="size-2 rounded-full border-[1.5px]" style={{ borderColor: color, background: s.result === "missed" ? "transparent" : color }} />
+          aria-label={`${s.date}: ${s.result === "missed" ? "missed" : s.result === "held" ? "missed, not counted (the first lift went up)" : "reached"}`}>
+          <span className="size-2 rounded-full border-[1.5px]" style={{ borderColor: color, background: s.result === "missed" || s.result === "held" ? "transparent" : color, borderStyle: s.result === "held" ? "dashed" : undefined }} />
         </button>
       ))}
     </span>

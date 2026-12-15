@@ -61,6 +61,12 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
         <button type="button" onClick={() => screens.openExercise(exercise.id)} className="flex min-w-0 flex-1 items-center gap-1 text-left">
           <h2 className="text-lg leading-tight font-semibold">{exercise.name}</h2>
           <CaretRight size={14} className="shrink-0 text-stone-400" aria-hidden />
+          {summary.data?.restS !== undefined && exercise.measure === "reps" && (
+            // A reference while training (Sergio, 2026-12-14): the usual time between its sets.
+            <span className="ml-1 shrink-0 text-xs font-normal text-stone-500" title="Usual time between sets, from your laps">
+              ~{formatDuration(summary.data.restS)} rest
+            </span>
+          )}
         </button>
         {confirmRemove ? (
           <span className="flex items-center gap-1">
@@ -79,7 +85,7 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
       {last && exercise.measure !== "climb" && exercise.measure !== "run" && (
         <LastTime date={last.date} sets={last.entry.sets ?? []} load={exercise.load} best={summary.data?.bestDrop} />
       )}
-      {streak && <TargetGame streak={streak} load={exercise.load} today={entry.sets ?? []} />}
+      {streak && !entry.uncounted && <TargetGame streak={streak} load={exercise.load} today={entry.sets ?? []} />}
 
       {exercise.measure === "climb" ? (
         <ClimbLog entry={entry} onChange={onChange} />
@@ -88,11 +94,14 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
       ) : (
         <SetLog entry={entry} exercise={exercise} draftKey={draftKey} lastSets={last?.entry.sets} bestDrop={summary.data?.bestDrop} target={streak?.scheme}
           onChange={onChange} onSetLogged={onSetLogged}
-          onLogged={focus && streak ? (before, after) => setCelebrate(congratsFor(before, after, streak.scheme, streak.times, streak.goal, streak.style)) : undefined} />
+          onLogged={focus && streak && !entry.uncounted ? (before, after) => setCelebrate(congratsFor(before, after, streak.scheme, streak.times, streak.goal, streak.style)) : undefined} />
       )}
 
       <EntryNotes entry={entry} exercise={exercise} cues={summary.data?.cues ?? []} setupPhotos={summary.data?.photos ?? []} onChange={onChange} />
       {summary.data && <CueList exerciseId={exercise.id} exerciseName={exercise.name} cues={summary.data.cues} />}
+      {(exercise.measure === "reps" || exercise.measure === "seconds") && (
+        <UncountedToggle checked={!!entry.uncounted} onChange={(on) => onChange({ ...entry, uncounted: on || undefined })} />
+      )}
       {focus && !entry.done && <DoneButton name={exercise.name} onDone={() => onChange({ ...entry, done: true })} />}
       {celebrate && streak && (
         celebrate.kind === "up"
@@ -100,6 +109,24 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
           : <Celebration scheme={streak.scheme} load={exercise.load} times={streak.times + 1} goal={streak.goal} onClose={() => setCelebrate(null)} />
       )}
     </article>
+  );
+}
+
+/**
+ * Sergio, 2026-12-13: sometimes the gear isn't safe (no safety bars), so the lift is done lighter;
+ * that session shouldn't touch the target, ladders or charts.
+ */
+function UncountedToggle({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className="mt-3 flex items-center gap-1 text-sm text-stone-600">
+      <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-2.5">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 accent-blue-600" />
+        Doesn't count for progress
+      </label>
+      <InfoTip title="Doesn't count">
+        For a lift done lighter for a reason, like missing safety gear: left out of targets and charts. Still a training day.
+      </InfoTip>
+    </div>
   );
 }
 
