@@ -34,9 +34,13 @@ Sergio merges.
 
 ## Stage 18c: the year recap (`stage-18c-year-wrap`, Sergio 2026-12-14)
 
-Planned: a minimal "year in review" as full-screen stories (days trained, day types, sets/reps/lbs,
-hours, most-done exercises, strength from January to now, the streak), opened from a slim card on
-Train and on the welcome page (visitors see Sergio's year). Its own PR after 18b.
+Sergio asked for a year recap like a music app's year-end stories, always reachable from Train and the home page, minimal.
+
+| Item | Done |
+|---|---|
+| The year in review as stories. | `app/wrap.py` (`GET /wrap`, public `GET /public/wrap`: totals only) and `components/YearWrap.tsx`: a slim "2026 · Your year in training · Watch" card at the top of Train (above the streak card) and under the stats on the welcome page ("Sergio's year"). Full-screen stories, a bar each, 6 s each (none with reduced motion), tap right or left, hold to pause, arrow keys and Escape; a 9:16 frame on desktop. Stories: the year · days and a year grid in day-type colors, the favourite weekday · the split by day type · lbs moved (in cars), sets, reps · hours, minutes a workout, the busiest month · the most-done exercise and the next two · targets beaten per main lift (first target of the year to now) · the streak at the year's end, its tier, longest, shields used · rides and cues · the outro. Shows the year before until a new one has 10 training days. Uses the day colors already validated; no new palette. |
+
+Checked: backend 135 tests (`test_wrap.py`), frontend 107 tests (`lib/wrap.test.ts`), build; screenshots in a sample demo at 390x844 (dark, light), 820x1180 and 1440x900, every story, and the welcome page card on the local copy of the log (read-only). Not tested: Sergio's phone, Sergio's production numbers (the local copy gives 699,868 lbs, which fits).
 
 ## Stage 18a: in-app feedback (`stage-18a-feedback`, 3 notes from Sergio, 2026-12-03)
 

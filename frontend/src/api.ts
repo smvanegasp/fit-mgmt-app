@@ -332,6 +332,28 @@ export interface PublicSummary {
   lifts: { exerciseId: string; name: string; group: Group; load: Load; scheme: Scheme; times: number }[];
 }
 
+/** The year in review (stage 18c): totals only, also public for the welcome page. */
+export interface YearWrap {
+  year: number;
+  /** The year is over (last year's recap, shown in early January). */
+  final?: boolean;
+  /** Every training day of the log: the streak is replayed over the whole history. */
+  days: { date: string; type: string; cardio?: boolean }[];
+  workouts: number;
+  minutes: number;
+  sets: number;
+  reps: number;
+  lbsMoved: number;
+  busiestMonth?: string;
+  busiestMonthDays: number;
+  topExercises: { exerciseId: string; name: string; sessions: number }[];
+  lifts: { exerciseId: string; name: string; load: Load; barLb: number; start: Scheme; end: Scheme; steps: number }[];
+  rides: number;
+  rideOutputKj: number;
+  rideMiles: number;
+  cues: number;
+}
+
 export interface SessionInfo {
   role: "owner" | "guest" | null;
   /** Unix seconds when a guest sandbox expires. */
@@ -376,6 +398,8 @@ export const api = {
 
   getSession: () => request<SessionInfo>("/session"),
   publicSummary: () => request<PublicSummary>("/public/summary"),
+  publicWrap: () => request<YearWrap>(`/public/wrap?today=${localIso().slice(0, 10)}`),
+  wrap: () => request<YearWrap>(`/wrap?today=${localIso().slice(0, 10)}`),
   startGuest: () => request<SessionInfo>("/session/guest", { method: "POST" }),
   resetGuest: () => request<SessionInfo>("/session/guest/reset", { method: "POST" }),
   ownerLogin: (passcode: string) => request<SessionInfo>("/session/owner", json("POST", { passcode })),

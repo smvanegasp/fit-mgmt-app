@@ -72,7 +72,8 @@ cd frontend && npm test && npm run build
   reach the owner's data. The owner logs in with a 6-digit passcode (scrypt hash; three wrong tries
   pause login on that network). Demo creation, guest photo uploads and feedback are rate-limited.
   Before signing in, the welcome page reads a public summary with only training days and current
-  targets.
+  targets, and the year in review: totals only (days, hours, sets, lbs, the most-done exercises,
+  targets), never notes, photos or workouts.
 - In-app feedback (from the owner or guests) is stored outside every sandbox, read only by the
   owner, and never copied into the repo.
 - On AWS, secrets live in SSM Parameter Store (SecureString) and the API only accepts requests
