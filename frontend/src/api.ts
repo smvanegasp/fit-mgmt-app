@@ -332,17 +332,16 @@ export interface PublicSummary {
   lifts: { exerciseId: string; name: string; group: Group; load: Load; scheme: Scheme; times: number }[];
 }
 
-/** One recap, a year or a quarter (stages 18c, 18d): totals only, also public for the welcome page. */
+/** One year's recap (stages 18c-18e): totals only, also public for the welcome page. */
 export interface YearWrap {
-  /** "2026", "2026-Q2" */
+  /** "2026" */
   id: string;
-  /** "2026", "Q2 2026" */
   label: string;
-  kind: "year" | "quarter";
   start: string;
+  /** The last day it covers: Dec 31, or for this year the end of the last finished quarter. */
   end: string;
   year: number;
-  /** The period is over (a year still running is "so far"). */
+  /** The whole year (this year's is year to date until it ends). */
   final?: boolean;
   workouts: number;
   minutes: number;
@@ -357,7 +356,7 @@ export interface YearWrap {
   rideOutputKj: number;
   rideMiles: number;
   cues: number;
-  /** The period before it, for "vs Q2" lines. */
+  /** The same span the year before, for "vs Jan–Sep 2025" lines. */
   compare?: { label: string; workouts: number; lbsMoved: number };
 }
 

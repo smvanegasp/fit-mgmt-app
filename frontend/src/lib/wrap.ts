@@ -1,6 +1,6 @@
 /**
- * The recaps (Sergio, 2026-12-14: year-end stories, then story circles for every year and each
- * finished quarter): the numbers each story shows, from `/api/wraps` and the training days. The
+ * The recaps (Sergio, 2026-12-14: year-end stories as story circles, one per year; this year's is
+ * year to date and updates every quarter): the numbers each story shows, from `/api/wraps` and the training days. The
  * streak is replayed over the whole history up to the period's end, like everywhere else
  * (lib/progress.ts). Which circles were watched is kept on the phone.
  */
@@ -101,11 +101,11 @@ export function cars(lbs: number): number {
 const SEEN_KEY = "gym.recapsSeen";
 
 /**
- * A recap's watched mark. A period still running ("2026 so far") changes every week, so its mark
- * holds the workouts it had: it turns red again once there's more to see.
+ * A recap's watched mark. This year's (year to date) grows every quarter, so its mark holds the
+ * day it runs to: it turns red again when a new quarter is added.
  */
-export function seenMark(recap: Pick<YearWrap, "id" | "final" | "workouts">): string {
-  return recap.final ? recap.id : `${recap.id}@${recap.workouts}`;
+export function seenMark(recap: Pick<YearWrap, "id" | "final" | "end">): string {
+  return recap.final ? recap.id : `${recap.id}@${recap.end}`;
 }
 
 export function loadSeen(storage: Pick<Storage, "getItem"> = localStorage): Set<string> {
@@ -121,6 +121,6 @@ export function saveSeen(seen: Set<string>, storage: Pick<Storage, "setItem"> = 
 }
 
 /** The circles in order: the ones not watched yet first (like stories everywhere), each group as the server sent them. */
-export function circleOrder<T extends Pick<YearWrap, "id" | "final" | "workouts">>(recaps: T[], seen: Set<string>): T[] {
+export function circleOrder<T extends Pick<YearWrap, "id" | "final" | "end">>(recaps: T[], seen: Set<string>): T[] {
   return [...recaps.filter((r) => !seen.has(seenMark(r))), ...recaps.filter((r) => seen.has(seenMark(r)))];
 }
