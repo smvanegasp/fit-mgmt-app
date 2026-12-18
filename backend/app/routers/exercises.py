@@ -104,6 +104,13 @@ def update_exercise(exercise_id: str, body: ExerciseUpdate, space: str = Depends
         exercise.progression = None if body.progression == "auto" else body.progression
     if body.stepLb is not None:
         exercise.stepLb = body.stepLb
+    if body.load is not None and body.load != exercise.load:
+        exercise.load = body.load
+        exercise.barLb = 45 if body.load == "barbell" else 0
+    if body.measure is not None:
+        if exercise.measure not in ("reps", "seconds"):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Only lifts can switch between reps and seconds")
+        exercise.measure = body.measure
     exercise.source = "app"
     _save(space, exercise)
     return exercise

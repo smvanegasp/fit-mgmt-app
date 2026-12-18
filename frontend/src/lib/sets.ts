@@ -6,7 +6,37 @@ export function weightText(set: SetData, load: Load): string {
   if (load === "bodyweight" || load === "none") return "";
   if (set.weightLb === undefined) return "";
   if (load === "added" && set.weightLb === 0) return "BW";
+  // Entered in kg at a kg gym (Sergio, 2026-12-16): shown as typed.
+  if (set.kg !== undefined) return `${set.kg} kg${set.each ? " each" : ""}`;
   return `${set.weightLb} lbs${set.each ? " each" : ""}`;
+}
+
+const LB_PER_KG = 2.20462;
+
+/** kg typed in the logger -> the lb stored for targets and charts, to a tenth (20 kg = 44.1 lbs). */
+export function kgToLb(kg: number): number {
+  return Math.round(kg * LB_PER_KG * 10) / 10;
+}
+
+/** A set's weight in the unit being logged: its own kg when it has one, else lb converted (to 0.5 kg). */
+export function weightIn(set: SetData, unit: "lb" | "kg"): number {
+  if (unit === "lb") return set.weightLb ?? 0;
+  return set.kg ?? Math.round(((set.weightLb ?? 0) / LB_PER_KG) * 2) / 2;
+}
+
+/** The set with its weight set in the given unit (kg also keeps the lb conversion). */
+export function withWeight(set: SetData, value: number, unit: "lb" | "kg"): SetData {
+  if (unit === "kg") return { ...set, kg: value, weightLb: kgToLb(value) };
+  const next = { ...set, weightLb: value };
+  delete next.kg;
+  return next;
+}
+
+/** Switching units: the weight rounded to the new unit's plates (2.5 lb or 0.5 kg). */
+export function convertSet(set: SetData, unit: "lb" | "kg"): SetData {
+  if (set.weightLb === undefined) return set;
+  if (unit === "kg") return withWeight(set, weightIn({ ...set, kg: undefined }, "kg"), "kg");
+  return withWeight(set, set.kg === undefined ? set.weightLb : Math.round(set.weightLb / 2.5) * 2.5, "lb");
 }
 
 function amount(set: SetData): string {
@@ -31,6 +61,7 @@ export function summarizeSets(sets: SetData[], load: Load): string {
       !sets[i + n].drop &&
       amount(sets[i + n]) === amount(set) &&
       sets[i + n].weightLb === set.weightLb &&
+      sets[i + n].kg === set.kg &&
       sets[i + n].detail === set.detail
     )
       n++;

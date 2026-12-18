@@ -34,6 +34,8 @@ export interface SetData {
   seconds?: number;
   drop?: boolean;
   detail?: string;
+  /** Entered in kg: the weight as typed (weightLb holds it converted, for targets and charts). */
+  kg?: number;
 }
 
 export interface Problem {
@@ -93,6 +95,20 @@ export interface Entry {
   done?: boolean;
   /** Done lighter for a reason (missing safety gear): left out of targets, ladders, charts and bests. */
   uncounted?: boolean;
+  /** The unit the weight is entered in for this exercise in this workout; unset = lb. */
+  unit?: WeightUnit;
+}
+
+export type WeightUnit = "lb" | "kg";
+
+/** What the exercise page's Edit sheet (and the step switch) can change. */
+export interface ExercisePatch {
+  name?: string;
+  group?: Group;
+  stepLb?: number;
+  progression?: "heavy" | "reps" | "auto";
+  load?: Load;
+  measure?: "reps" | "seconds";
 }
 
 /** A stopwatch lap: when it ended and what it was ("Set 2 · Weighted dips"). */
@@ -425,7 +441,7 @@ export const api = {
   listExercises: () => request<Exercise[]>("/exercises"),
   createExercise: (body: Pick<Exercise, "name" | "group" | "load" | "measure" | "progression">) =>
     request<Exercise>("/exercises", json("POST", body)),
-  updateExercise: (id: string, patch: { name?: string; group?: Group; stepLb?: number; progression?: "heavy" | "reps" | "auto" }) =>
+  updateExercise: (id: string, patch: ExercisePatch) =>
     request<Exercise>(`/exercises/${id}`, json("PATCH", patch)),
   mergeExercise: (id: string, into: string) => request<Exercise>(`/exercises/${id}/merge`, json("POST", { into })),
   exerciseHistory: (id: string) => request<ExerciseHistory>(`/exercises/${id}/history`),

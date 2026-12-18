@@ -2,9 +2,9 @@ import { ArrowsDownUp, CaretDown, CaretRight, Check, CircleNotch, Images, Lightb
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-import { api, type CueSection, type Entry, type Exercise, type Note, type Photo, type Problem, type Role, type Scheme, type SetData, type Streak } from "../api";
+import { api, type CueSection, type Entry, type Exercise, type Note, type Photo, type Problem, type Role, type Scheme, type SetData, type Streak, type WeightUnit } from "../api";
 import { useAddNote, useExerciseSummary, useUpdateExercise, useUpdateNote } from "../hooks";
-import { congratsFor, goUpText, ladderWeights, nextSet, reachesTarget, schemeText, summarizeSets, weightText, type Congrats } from "../lib/sets";
+import { congratsFor, convertSet, goUpText, ladderWeights, nextSet, reachesTarget, schemeText, summarizeSets, weightIn, weightText, withWeight, type Congrats } from "../lib/sets";
 import { clearDraft, loadDraft, saveDraft } from "../lib/drafts";
 import { pelotonStats } from "../lib/kinds";
 import { formatDuration } from "../lib/duration";
@@ -35,9 +35,11 @@ interface Props {
   startedAt?: string;
   /** The workout in progress: offer "Done" to fold the exercise away. */
   focus?: boolean;
+  /** The weight unit when this exercise has none picked: the last one picked in the workout. */
+  defaultUnit?: WeightUnit;
 }
 
-export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, onChange, onRemove, onSetLogged, startedAt, focus }: Props) {
+export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, onChange, onRemove, onSetLogged, startedAt, focus, defaultUnit }: Props) {
   const summary = useExerciseSummary(exercise.id, excludeWorkoutId, role);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [celebrate, setCelebrate] = useState<Congrats | null>(null);
@@ -92,7 +94,7 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
       ) : exercise.measure === "run" ? (
         <RunLog entry={entry} exercise={exercise} onChange={onChange} />
       ) : (
-        <SetLog entry={entry} exercise={exercise} draftKey={draftKey} lastSets={last?.entry.sets} bestDrop={summary.data?.bestDrop} target={streak?.scheme}
+        <SetLog entry={entry} exercise={exercise} unit={entry.unit ?? defaultUnit ?? "lb"} draftKey={draftKey} lastSets={last?.entry.sets} bestDrop={summary.data?.bestDrop} target={streak?.scheme}
           onChange={onChange} onSetLogged={onSetLogged}
           onLogged={focus && streak && !entry.uncounted ? (before, after) => setCelebrate(congratsFor(before, after, streak.scheme, streak.times, streak.goal, streak.style)) : undefined} />
       )}
@@ -265,21 +267,24 @@ export function weightStep(exercise: Pick<Exercise, "load" | "stepLb">): number 
   return exercise.stepLb ?? (exercise.load === "dumbbell" ? 2.5 : 5);
 }
 
+/** The kg steps: 1 (2 kg dumbbells in two taps) and 2.5 (a pair of 1.25 plates). */
+const KG_STEPS = [1, 2.5];
+
 /**
  * The weight step, 2.5 or 5 lb: a small "±2.5 | ±5" switch right under the weight, between the − and
  * + it changes (Sergio, 2026-11-19; clearer 11-23; under the number 11-24). It changes at once and is
- * kept for the exercise next time.
+ * kept for the exercise next time (the lb step only; kg is for the odd gym).
  */
-function StepSwitch({ exercise, step, onStep }: { exercise: Exercise; step: number; onStep: (step: number) => void }) {
+function StepSwitch({ exercise, unit, step, onStep }: { exercise: Exercise; unit: WeightUnit; step: number; onStep: (step: number) => void }) {
   const update = useUpdateExercise();
   return (
-    <div role="radiogroup" aria-label="Weight step in lb" className="mt-1 flex rounded-full bg-stone-100 p-0.5">
-      {[2.5, 5].map((s) => (
-        <button key={s} type="button" role="radio" aria-checked={step === s} aria-label={`Steps of ${s} lb`}
+    <div role="radiogroup" aria-label={`Weight step in ${unit}`} className="mt-1 flex rounded-full bg-stone-100 p-0.5">
+      {(unit === "kg" ? KG_STEPS : [2.5, 5]).map((s) => (
+        <button key={s} type="button" role="radio" aria-checked={step === s} aria-label={`Steps of ${s} ${unit}`}
           onClick={() => {
             if (step === s) return;
             onStep(s);
-            update.mutate({ id: exercise.id, patch: { stepLb: s } });
+            if (unit === "lb") update.mutate({ id: exercise.id, patch: { stepLb: s } });
           }}
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${step === s ? "bg-blue-600 text-[#f6f1e7]" : "text-stone-500"}`}>
           ±{s}
@@ -289,8 +294,25 @@ function StepSwitch({ exercise, step, onStep }: { exercise: Exercise; step: numb
   );
 }
 
-function SetLog({ entry, exercise, draftKey, lastSets, bestDrop, target, onChange, onSetLogged, onLogged }: {
-  entry: Entry; exercise: Exercise; draftKey: string; lastSets?: SetData[]; bestDrop?: { date: string; sets: SetData[] }; target?: Scheme;
+/**
+ * lbs or kg for this exercise today (Sergio, 2026-12-16: some gyms are in kg; lbs stays the default).
+ * Under the Weight label; later exercises in the workout start in the last unit picked.
+ */
+function UnitSwitch({ unit, onUnit }: { unit: WeightUnit; onUnit: (unit: WeightUnit) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Weight unit" className="mt-1 flex w-fit rounded-full bg-stone-100 p-0.5">
+      {(["lb", "kg"] as const).map((u) => (
+        <button key={u} type="button" role="radio" aria-checked={unit === u} onClick={() => unit !== u && onUnit(u)}
+          className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${unit === u ? "bg-blue-600 text-[#f6f1e7]" : "text-stone-500"}`}>
+          {u === "lb" ? "lbs" : "kg"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SetLog({ entry, exercise, unit, draftKey, lastSets, bestDrop, target, onChange, onSetLogged, onLogged }: {
+  entry: Entry; exercise: Exercise; unit: WeightUnit; draftKey: string; lastSets?: SetData[]; bestDrop?: { date: string; sets: SetData[] }; target?: Scheme;
   onChange: (e: Entry) => void; onSetLogged: (label: string) => void;
   /** A set was saved: the sets before and after, to judge the congrats. */
   onLogged?: (before: SetData[], after: SetData[]) => void;
@@ -305,7 +327,8 @@ function SetLog({ entry, exercise, draftKey, lastSets, bestDrop, target, onChang
   const seconds = exercise.measure === "seconds";
   // The step shown at once on a tap; the exercise's saved one otherwise.
   const [stepPicked, setStep] = useState<number | null>(null);
-  const step = stepPicked ?? weightStep(exercise);
+  const [kgStep, setKgStep] = useState(2.5);
+  const step = unit === "kg" ? kgStep : stepPicked ?? weightStep(exercise);
 
   // When "last time" arrives (or a set is logged), suggest the next set, unless Sergio already dialed one in.
   useEffect(() => {
@@ -321,13 +344,22 @@ function SetLog({ entry, exercise, draftKey, lastSets, bestDrop, target, onChang
     saveDraft(draftKey, next, sets.length);
   }
 
+  /** Switch units: the set being dialed in follows, rounded to the new unit. */
+  function switchUnit(next: WeightUnit) {
+    onChange({ ...entry, unit: next });
+    if (editing === null) dial(convertSet(draft, next));
+    else setDraft(convertSet(draft, next));
+  }
+
   function save() {
+    // The set in the unit shown (a suggestion from last time is in lb).
+    const set = hasWeight && draft.weightLb !== undefined ? withWeight(draft, weightIn(draft, unit), unit) : draft;
     const next = [...sets];
     if (editing === null) {
-      next.push(draft);
+      next.push(set);
       kept.current = null;
       clearDraft(draftKey);
-    } else next[editing] = { ...next[editing], ...draft };
+    } else next[editing] = set; // the draft started as a copy of that set
     // Save the set first, then start the lap (the lap builds on the saved workout).
     onChange({ ...entry, sets: next });
     if (editing === null) onSetLogged(`Set ${next.length} · ${exercise.name}`);
@@ -378,10 +410,11 @@ function SetLog({ entry, exercise, draftKey, lastSets, bestDrop, target, onChang
             <Stepper
               layout="row"
               label="Weight"
-              value={draft.weightLb ?? 0}
-              onChange={(weightLb) => dial({ ...draft, weightLb })}
+              value={weightIn(draft, unit)}
+              onChange={(v) => dial(withWeight(draft, v, unit))}
               step={step}
-              below={<StepSwitch exercise={exercise} step={step} onStep={setStep} />}
+              unit={<UnitSwitch unit={unit} onUnit={switchUnit} />}
+              below={<StepSwitch exercise={exercise} unit={unit} step={step} onStep={unit === "kg" ? setKgStep : setStep} />}
             />
           )}
           <Stepper

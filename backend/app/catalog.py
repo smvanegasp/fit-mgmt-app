@@ -102,7 +102,7 @@ EXERCISES: tuple[CatalogExercise, ...] = (
                     aliases=("squats smith", "squats simitg", "smith machine")),
     CatalogExercise("pistol-squat", "Pistol squat", "legs", "dumbbell",
                     aliases=("pistol squat", "pistol squats")),
-    CatalogExercise("lunges", "Walking lunges", "legs", "bodyweight",
+    CatalogExercise("lunges", "Walking lunges", "legs", "dumbbell",
                     aliases=("lunges",)),
     CatalogExercise("calf-raises", "Single-leg calf raises", "legs", "dumbbell",
                     aliases=("calves", "calve raises", "calves raises", "clave raises", "calf raises")),
