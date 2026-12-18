@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { Entry, Exercise, WorkoutBody } from "../api";
 import { useExercises } from "../hooks";
-import { currentIndex } from "../lib/plan";
+import { currentIndex, markDone } from "../lib/plan";
 import { summarizeSets } from "../lib/sets";
 import { EntryCard } from "./EntryCard";
 import { ExercisePicker } from "./ExercisePicker";
@@ -62,13 +62,24 @@ export function WorkoutEditor({ body, onChange, workoutId, onSetLogged, focus = 
   }
 
   function change(i: number, next: Entry) {
-    // Marked done: the next exercise not done opens.
-    if (next.done && !entries[i].done) {
+    // Marked done: it joins the done ones in the order they were finished (Sergio, 2026-12-18), and
+    // the next exercise not done opens.
+    if (focus && next.done && !entries[i].done) {
       setPicked(null);
       showCurrent();
+      setEntries(markDone(entries, i, next));
+      return;
     }
     setEntries(entries.map((e, j) => (j === i ? next : e)));
   }
+
+  // An entry's key is its exercise and which time it appears, so it survives moving when done.
+  const keyOf = (i: number) => {
+    const id = entries[i].exerciseId;
+    return `${id}|${entries.slice(0, i).filter((e) => e.exerciseId === id).length}`;
+  };
+  // The unit last picked in this workout (a kg gym: every exercise after the first starts in kg).
+  const lastUnit = [...entries].reverse().find((e) => e.unit)?.unit;
 
   const upNext = focus ? entries.map((e, i) => ({ e, i })).filter(({ e, i }) => !e.done && i !== open) : [];
 
@@ -78,16 +89,17 @@ export function WorkoutEditor({ body, onChange, workoutId, onSetLogged, focus = 
         const exercise = byId.get(entry.exerciseId);
         if (!exercise) return null;
         if (focus && i !== open) {
-          return entry.done ? <DoneRow key={`${entry.exerciseId}-${i}`} entry={entry} exercise={exercise} onOpen={() => { setPicked(i); showCurrent(); }} /> : null;
+          return entry.done ? <DoneRow key={keyOf(i)} entry={entry} exercise={exercise} onOpen={() => { setPicked(i); showCurrent(); }} /> : null;
         }
         return (
-          <div key={`${entry.exerciseId}-${i}`} data-entry data-current={focus || undefined} className="scroll-mt-28">
+          <div key={keyOf(i)} data-entry data-current={focus || undefined} className="scroll-mt-28">
           <EntryCard
             entry={entry}
             exercise={exercise}
             excludeWorkoutId={workoutId}
             role={i === firstLift ? "first" : "later"}
-            draftKey={`${workoutId ?? body.startedAt}|${i}|${entry.exerciseId}`}
+            draftKey={`${workoutId ?? body.startedAt}|${keyOf(i)}`}
+            defaultUnit={lastUnit}
             startedAt={body.startedAt}
             focus={focus}
             onChange={(next) => change(i, next)}
@@ -113,7 +125,7 @@ export function WorkoutEditor({ body, onChange, workoutId, onSetLogged, focus = 
           <h2 className="mt-5 mb-1.5 text-sm font-semibold tracking-wide text-stone-500 uppercase">Up next</h2>
           <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {upNext.map(({ e, i }) => (
-              <li key={`${e.exerciseId}-${i}`}>
+              <li key={keyOf(i)}>
                 <button type="button" onClick={() => { setPicked(i); showCurrent(); }} className="flex w-full items-center gap-2 px-4 py-3.5 text-left">
                   <span className="flex-1 font-medium">{byId.get(e.exerciseId)?.name ?? e.exerciseId}</span>
                   {e.sets?.length ? <span className="text-sm text-stone-500">{e.sets.length} sets</span> : null}

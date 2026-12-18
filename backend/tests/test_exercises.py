@@ -39,6 +39,24 @@ def test_rename_keeps_the_old_name_searchable(client: TestClient) -> None:
     assert client.post("/api/exercises", json={"name": "Hotel circuit", "group": "custom"}).json()["group"] == "custom"
 
 
+def test_load_and_measure_can_change(client: TestClient) -> None:
+    # Sergio, 2026-12-18: walking lunges took no weight and the edit sheet couldn't fix it.
+    lunges = client.patch("/api/exercises/lunges", json={"load": "barbell"}).json()
+    assert lunges["load"] == "barbell" and lunges["barLb"] == 45
+    assert client.patch("/api/exercises/lunges", json={"load": "dumbbell"}).json()["barLb"] == 0
+    assert client.patch("/api/exercises/leg-raises", json={"measure": "seconds"}).json()["measure"] == "seconds"
+    assert client.patch("/api/exercises/bouldering", json={"measure": "seconds"}).status_code == 400
+    assert client.patch("/api/exercises/lunges", json={"load": "kettlebell"}).status_code == 422
+
+
+def test_sets_in_kg_keep_what_was_typed(client: TestClient) -> None:
+    client.post("/api/active", json={"startedAt": "2026-12-18T18:00:00"})
+    body = {"startedAt": "2026-12-18T18:00:00", "entries": [
+        {"exerciseId": "bench-press", "unit": "kg", "sets": [{"reps": 5, "weightLb": 44.1, "kg": 20}]}]}
+    entry = client.put("/api/active", json=body).json()["entries"][0]
+    assert entry["unit"] == "kg" and entry["sets"][0] == {"reps": 5, "weightLb": 44.1, "kg": 20}
+
+
 def test_merge_moves_sessions_and_cues_then_hides_the_duplicate(client: TestClient) -> None:
     dupe = client.post("/api/exercises", json={"name": "Dips belt", "group": "push", "load": "added"}).json()
     workout("2026-10-01", [{"exerciseId": dupe["id"], "sets": [{"reps": 4, "weightLb": 115}]}])

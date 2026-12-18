@@ -44,7 +44,8 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
   3 cues") until tapped (Sergio, 2026-11-23: a focused workout).
 - **Everything in English** (Sergio insists): imported notes go through `private/note_translations.json`
   and cues through `cueTranslations`; never show Spanish in the UI (originals are stored, not shown).
-- **Units:** pounds (lb). **Two AI features**, both on Groq, on for the owner and in demos (Sergio, 2026-11-17: visitors get the
+- **Units:** pounds (lb). A gym in kg (Sergio, 2026-12-16): a lbs / kg switch per exercise in a workout;
+  kg sets keep what was typed (`kg`) next to `weightLb`, so everything else stays in lb. **Two AI features**, both on Groq, on for the owner and in demos (Sergio, 2026-11-17: visitors get the
   same experience; demos are capped in `app/ai_limits.py`), off without
   `GROQ_API_KEY`: the **cue check** (Sergio, 2026-10-30): when a note is written on an exercise,
   gpt-oss-120b (`app/cue_check.py`) suggests adding a cue or rewording one, using only Sergio's words;
@@ -197,9 +198,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 18b | Feedback: the usual rest between sets next to each exercise while training (from the laps); a "Doesn't count for progress" checkbox per exercise; a miss doesn't count on a day the first lift went up | #80 |
 | 18c | The year in review: full-screen stories (days and the year grid, the day-type split, lbs/sets/reps, hours, the most-done exercises, targets beaten, the streak, rides and cues), from a card on Train and on the welcome page (Sergio's year); `GET /wrap`, `GET /public/wrap` | #81 |
 | 18d | The recaps as story circles: one per year (2025, 2026 so far, ...) and one per finished quarter of this year, worked out from the log on each request (no manual step), red until watched (kept on the phone), playing one after the other; quarters compare with the one before; `GET /wraps`, `GET /public/wraps` replace `/wrap` | #82 |
-| 18e | One recap circle per year: this year's is year to date ("YTD") through the last finished quarter, so it updates itself every quarter (red again when it does) and compares with the same months the year before; no quarter circles | (open) |
+| 18e | One recap circle per year: this year's is year to date ("YTD") through the last finished quarter, so it updates itself every quarter (red again when it does) and compares with the same months the year before; no quarter circles | #83 |
+| 19a | Feedback: finished exercises listed in the order they were finished (the saved workout too); the Edit exercise sheet changes the weight type and reps / seconds (walking lunges are dumbbells now); a lbs / kg switch per exercise while training | (open) |
 
-**Where things stand (2026-12-14):** PRs up to #82 are merged and live; stage 18e (one YTD recap instead of quarter circles) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-12-18):** PRs up to #83 are merged and live; stage 19a (three in-app feedback notes) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -350,7 +352,9 @@ frontend/
     plates for `barbell` exercises (total = `weightLb + barLb`, the 45 lb bar), per hand when
     `each`, and the **added** weight for `added` exercises (weighted dips and chin-ups; Sergio
     tracks only the added weight). `drop` marks drop-set ladders (90-70-45-25-0); `detail`
-    describes complexes ("3 pull + 3 muscle + 3 dip + 3 pull") and ladders.
+    describes complexes ("3 pull + 3 muscle + 3 dip + 3 pull") and ladders. `kg` (stage 19a): entered in kg,
+    the number as typed; `weightLb` then holds it converted to a tenth (20 kg = 44.1), used by everything else.
+    The entry's `unit` (`kg`, unset = lb) is the logger's switch for that exercise in that workout.
   - **targets** `[{text, times?, kind?}]`: the previous goal Sergio wrote in parentheses,
     "(5x5 185 lbs 2 veces)" = reached twice so far (imported sessions only).
   - **The target game** (`app/history.py`, Sergio 2026-10-30): the target is the working sets at
@@ -431,7 +435,7 @@ frontend/
 | Progress | `GET /progress?today=` (days with day type and `cardio`; `goals`: each week's goal from the plans, `{monday, week, strength, cardio, days}`, from the first saved version on; the main lifts' progression ladders; routine eras newest first with their workouts) · `GET /exercises/{id}/progress` (one exercise's ladder: `steps` of `{scheme, sessions, times}`, oldest first) |
 | Day types | `GET /session-types` (label, usual exercises in order, last date, sessions) |
 | Plans | `GET /plans/history` (every saved version newest first: `{savedAt, start, weeks}`) · `GET /plans?today=` (`{weeks: [{id, name, days: [{id, name, kind, exercises}]}], current, saved}`: week types in rotation order, this week's id; read off the log until saved) · `PUT /plans?today= {weeks, current?}` (`current` = "this week is ...": anchors the rotation at this week) |
-| Exercise page | `GET /exercises/{id}/history` (sessions newest first, each with `role`: the day's first lift or `later`; all photos, best set) · `PATCH /exercises/{id} {name?, group?, stepLb?}` (old name stays an alias; `stepLb` 2.5 or 5 is the weight stepper's step) · `POST /exercises/{id}/merge {into}` (sessions and cues move; the duplicate is hidden) |
+| Exercise page | `GET /exercises/{id}/history` (sessions newest first, each with `role`: the day's first lift or `later`; all photos, best set) · `PATCH /exercises/{id} {name?, group?, stepLb?, load?, measure?, progression?}` (old name stays an alias; `stepLb` 2.5 or 5 is the weight stepper's step; `load` sets `barLb` 45 for barbell, else 0; `measure` reps or seconds, lifts only) · `POST /exercises/{id}/merge {into}` (sessions and cues move; the duplicate is hidden) |
 | Exercises | `GET /exercises` (catalog + custom, with `lastDone`, `timesDone`) · `POST /exercises` · `GET /exercises/{id}/summary[?exclude=workoutId&role=first|later]` (cues, last, streak = target game, photos, bestDrop, `restS`: the median time between two of its sets in its last 3 workouts with laps, matched by lap label and the exercise's name or aliases; `role` = today's first lift or a later one) |
 | Cues | `POST /exercises/{id}/notes {text, date, section?}` · `PATCH /exercises/{id}/notes/{noteId} {text?, hidden?, section?, rank?}` · `DELETE` (same path) · `POST /exercises/{id}/cue-check {note}` (suggestion `{action: add|update|none, noteId?, text?, section?}`; 503 without `GROQ_API_KEY`) |
 | Workouts | `GET /workouts?limit=` (newest first) · `GET/PUT/DELETE /workouts/{id}` (PUT keeps id, date, source; label recomputed) |

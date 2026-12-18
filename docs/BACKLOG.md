@@ -24,6 +24,14 @@ Sergio merges.
 | 6c | `stage-6c-domain` | ACM for `gym.sergiovanegas.com`; Sergio adds 2 CNAMEs at Hostinger. | Site loads on the domain |
 | 7 | (no branch: data only) | `import_whatsapp.py --profile gym --table fit --space main`: dry run, then real. Verify counts and dates; guests see the history. PITR on before writing. | Sergio checks Progress on their phone |
 
+## Stage 19a: in-app feedback (`stage-19a-feedback`, 3 notes from Sergio, 2026-12-16 to 12-18)
+
+| Item | Done |
+|---|---|
+| While training, finished exercises should be listed in the order they were finished. | `markDone` (`lib/plan.ts`): marking one done moves it right after the ones already done; the rest keep their order. The saved workout follows that order too. Cards are keyed by exercise and occurrence (not position), so a set being dialed in survives the move. |
+| Walking lunges couldn't take weight, and the exercise's edit sheet had no way to change that (or anything else set when creating one). | The Edit exercise sheet gets Weight (the load types offered when creating one) and Counted in (reps / seconds holds), applied at once; `PATCH /exercises/{id}` takes `load` (the bar's 45 lb comes and goes with barbell) and `measure`. Walking lunges are dumbbells in the catalog. |
+| A kg option for gyms in kg; lbs stays the default and main unit. | A small lbs / kg switch under the Weight label on each exercise in a workout (`entry.unit`); later exercises in that workout start in the last unit picked. In kg the steps are ±1 / ±2.5 (not saved on the exercise). A kg set stores what was typed (`kg`) and `weightLb` converted (to a tenth), so targets, ladders, charts and recaps stay in lbs; the set reads "20 kg" in the workout, History and "last time". Switching units converts the dialed-in weight, rounded to 0.5 kg or 2.5 lb. Left in lbs: the drop-set sheet, targets, Progress. A barbell in kg still adds the 45 lb bar (a 20 kg bar is 44.1 lb). |
+
 ## Stage 18b: in-app feedback (`stage-18b-feedback`, 3 notes from Sergio, 2026-12-08 to 12-14)
 
 | Item | Done |

@@ -10,8 +10,8 @@ interface Props {
   /** The number can also be typed: only where values jump far (body weight, a run's distance).
    * Sets are − and + only (Sergio, 2026-11-25: the keyboard was a worse experience). */
   typeable?: boolean;
-  /** Shown with the label, e.g. "lbs each hand" or "lbs plates + 45 bar". */
-  unit?: string;
+  /** Shown with the label, e.g. "minutes", or the weight's lbs | kg switch. */
+  unit?: ReactNode;
   /** "row": label on the left and a wide number (weights like 147.5 fit at phone width). */
   layout?: "column" | "row";
   /** Under the number, between − and + (the weight step switch: Sergio, 2026-11-24, next to what it changes). */
@@ -76,7 +76,7 @@ export function Stepper({ label, value, onChange, step, min = 0, unit, typeable 
       <div className="flex items-center gap-2">
         <div className="w-16 shrink-0">
           <div className="text-xs font-medium tracking-wide text-stone-500 uppercase">{label}</div>
-          {unit && <div className="text-xs leading-tight text-stone-500">{unit}</div>}
+          {unit && (typeof unit === "string" ? <div className="text-xs leading-tight text-stone-500">{unit}</div> : unit)}
         </div>
         {controls}
       </div>

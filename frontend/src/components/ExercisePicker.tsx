@@ -25,7 +25,7 @@ export const GROUP_NAMES: Record<Group, string> = {
   skill: "Core", cardio: "Cardio", climbing: "Pull", warmup: "Warm-up", custom: "Custom",
 };
 
-const LOAD_NAMES: Record<Load, string> = {
+export const LOAD_NAMES: Record<Load, string> = {
   barbell: "Barbell (plates + 45 lbs bar)",
   dumbbell: "Dumbbells (per hand)",
   machine: "Machine or cable",

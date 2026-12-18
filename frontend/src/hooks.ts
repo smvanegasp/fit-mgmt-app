@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { api, type CueSection, type WeekPlan, type Group, type Note, type NotePatch, type Role, type SessionInfo, type WorkoutBody } from "./api";
+import { api, type CueSection, type ExercisePatch, type WeekPlan, type Note, type NotePatch, type Role, type SessionInfo, type WorkoutBody } from "./api";
 
 const SESSION = ["session"];
 
@@ -106,7 +106,7 @@ function useExerciseChange<T>(fn: (vars: T) => Promise<unknown>) {
 }
 
 export function useUpdateExercise() {
-  return useExerciseChange((v: { id: string; patch: { name?: string; group?: Group; stepLb?: number; progression?: "heavy" | "reps" | "auto" } }) => api.updateExercise(v.id, v.patch));
+  return useExerciseChange((v: { id: string; patch: ExercisePatch }) => api.updateExercise(v.id, v.patch));
 }
 
 export function useMergeExercise() {

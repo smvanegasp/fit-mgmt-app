@@ -58,6 +58,15 @@ export function currentIndex(entries: Entry[]): number {
   return entries.findIndex((e) => !e.done);
 }
 
+/**
+ * Entry i marked done: it moves right after the ones already done, so the done exercises (and the
+ * saved workout) read in the order they were finished (Sergio, 2026-12-18). The rest keep their order.
+ */
+export function markDone(entries: Entry[], i: number, next: Entry): Entry[] {
+  const others = entries.filter((_, j) => j !== i);
+  return [...others.filter((e) => e.done), next, ...others.filter((e) => !e.done)];
+}
+
 export interface DayOption {
   key: string;
   label: string;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DayPlan, SessionType, WeekPlan } from "../api";
-import { cardioOptions, currentIndex, cycleView, isLogged, lastCardio, nextWeek, planEntries, startingEntries, usualFor, weekOptions } from "./plan";
+import { cardioOptions, currentIndex, cycleView, markDone, isLogged, lastCardio, nextWeek, planEntries, startingEntries, usualFor, weekOptions } from "./plan";
 
 const types: SessionType[] = [
   { label: "Push", exercises: ["dips", "bench-press", "warm-up"], lastDate: "2026-11-09", sessions: 20 },
@@ -41,6 +41,14 @@ describe("plan", () => {
     expect(isLogged({ exerciseId: "warm-up", minutes: 10 })).toBe(true);
     expect(currentIndex([{ exerciseId: "warm-up", done: true }, { exerciseId: "dips" }])).toBe(1);
     expect(currentIndex([{ exerciseId: "dips", done: true }])).toBe(-1);
+  });
+
+  it("lists done exercises in the order they were finished", () => {
+    const entries = [{ exerciseId: "warm-up", done: true }, { exerciseId: "dips" }, { exerciseId: "bench" }, { exerciseId: "flies" }];
+    const benchFirst = markDone(entries, 2, { exerciseId: "bench", done: true });
+    expect(benchFirst.map((e) => e.exerciseId)).toEqual(["warm-up", "bench", "dips", "flies"]);
+    const thenFlies = markDone(benchFirst, 3, { exerciseId: "flies", done: true });
+    expect(thenFlies.map((e) => e.exerciseId)).toEqual(["warm-up", "bench", "flies", "dips"]);
   });
 });
 

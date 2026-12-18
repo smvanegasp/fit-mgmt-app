@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { congratsFor, dayType, goesUp, heavyNext, ladderWeights, nextRung, nextSet, nextUp, reachesTarget, schemeText, summarizeSets, volume, weightText, workoutTitle, goUpText } from "./sets";
+import { congratsFor, dayType, goesUp, heavyNext, ladderWeights, nextRung, nextSet, nextUp, reachesTarget, schemeText, summarizeSets, volume, weightText, workoutTitle, goUpText, withWeight, weightIn, convertSet } from "./sets";
 
 const barbell = { load: "barbell" as const, measure: "reps" as const, barLb: 45 };
 const added = { load: "added" as const, measure: "reps" as const, barLb: 0 };
@@ -36,6 +36,23 @@ describe("weightText and schemeText", () => {
     expect(schemeText({ sets: [5, 5, 5, 5, 5], weightLb: 170, each: false, seconds: false }, "barbell")).toBe("5×5 @ 170 lbs");
     expect(schemeText({ sets: [4, 4, 4, 3], weightLb: 90, each: false, seconds: false }, "added")).toBe("3×4, 1×3 @ 90 lbs");
     expect(schemeText({ sets: [7, 7], each: false, seconds: true }, "bodyweight")).toBe("2×7s");
+  });
+});
+
+describe("kg", () => {
+  it("shows what was typed and stores lb for the rest", () => {
+    const set = withWeight({ reps: 5 }, 20, "kg");
+    expect(set).toEqual({ reps: 5, kg: 20, weightLb: 44.1 });
+    expect(weightText(set, "barbell")).toBe("20 kg");
+    expect(weightText({ ...set, each: true }, "dumbbell")).toBe("20 kg each");
+    expect(summarizeSets([set, set, { reps: 5, weightLb: 44.1 }], "barbell")).toBe("2×5 @ 20 kg, 1×5 @ 44.1 lbs");
+  });
+
+  it("converts when switching units, rounded to the new unit's plates", () => {
+    expect(weightIn({ weightLb: 45 }, "kg")).toBe(20.5);
+    expect(convertSet({ reps: 5, weightLb: 45 }, "kg")).toEqual({ reps: 5, kg: 20.5, weightLb: 45.2 });
+    expect(convertSet({ reps: 5, kg: 20, weightLb: 44.1 }, "lb")).toEqual({ reps: 5, weightLb: 45 });
+    expect(withWeight({ reps: 5, kg: 20, weightLb: 44.1 }, 50, "lb")).toEqual({ reps: 5, weightLb: 50 });
   });
 });
 

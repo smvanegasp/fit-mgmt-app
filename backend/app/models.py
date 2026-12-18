@@ -31,6 +31,9 @@ class SetData(BaseModel):
     seconds: int | None = Field(None, ge=0, le=36_000)
     drop: bool | None = None
     detail: str | None = Field(None, max_length=200)
+    # Entered in kg (Sergio, 2026-12-16: some gyms are in kg): the weight as typed; weightLb holds it
+    # converted, so targets, ladders and charts stay in lb.
+    kg: float | None = Field(None, ge=0, le=1000)
 
 
 class Problem(BaseModel):
@@ -96,6 +99,8 @@ class Entry(BaseModel):
     # Done lighter for a reason (missing safety gear, Sergio 2026-12-13): left out of the target game,
     # ladders, charts and bests. Still a training day.
     uncounted: bool | None = None
+    # The unit the weight is entered in for this exercise in this workout; None = lb.
+    unit: Literal["lb", "kg"] | None = None
 
     def logged(self) -> bool:
         """Anything recorded (a workout starts with its usual exercises filled in, not all get done)."""
@@ -189,6 +194,9 @@ class ExerciseUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=80)
     group: Group | None = None
     stepLb: Literal[2.5, 5] | None = None
+    # How a set's weight is read, and reps or seconds (Sergio, 2026-12-18: walking lunges had no weight).
+    load: Load | None = None
+    measure: Literal["reps", "seconds"] | None = None
     progression: Literal["heavy", "reps", "auto"] | None = None  # "auto": inferred again
 
 

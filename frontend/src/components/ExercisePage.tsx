@@ -1,7 +1,7 @@
 import { ArrowsMerge, CaretRight, PencilSimple } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import type { Exercise, Group } from "../api";
+import type { Exercise, Group, Load } from "../api";
 import { useExerciseHistory, useExerciseProgress, useExerciseSummary, useExercises, useMergeExercise, useUpdateExercise } from "../hooks";
 import { mainSessions, topSeries } from "../lib/series";
 import { dayType, summarizeSets, weightText } from "../lib/sets";
@@ -9,7 +9,7 @@ import { friendlyDate, localIso } from "../lib/time";
 import { BottomSheet } from "./BottomSheet";
 import { CueManager } from "./Cues";
 import { Ladder, TargetGame } from "./EntryCard";
-import { ExercisePicker, GROUP_NAMES } from "./ExercisePicker";
+import { ExercisePicker, GROUP_NAMES, LOAD_NAMES } from "./ExercisePicker";
 import { InfoTip } from "./InfoTip";
 import { PhotoStrip } from "./Photos";
 import { Climbing, DropSets, ProgressionLadder, groupColor } from "./Progression";
@@ -194,7 +194,8 @@ function ProgressionStyle({ exercise, style }: { exercise: Exercise; style: "hea
   );
 }
 
-/** Rename, change category, or merge a duplicate into another exercise. */
+/** Rename, change category, weight or reps/seconds, or merge a duplicate into another exercise
+ * (Sergio, 2026-12-18: anything set when creating one can be fixed here). */
 function ManageSheet({ exercise, onClose, onMerged }: { exercise: Exercise; onClose: () => void; onMerged: () => void }) {
   const update = useUpdateExercise();
   const merge = useMergeExercise();
@@ -242,6 +243,27 @@ function ManageSheet({ exercise, onClose, onMerged }: { exercise: Exercise; onCl
             {GROUPS.map((g) => <option key={g} value={g}>{GROUP_NAMES[g]}</option>)}
           </select>
         </label>
+        {(exercise.measure === "reps" || exercise.measure === "seconds") && (
+          <>
+            <label className="block">
+              <span className="text-sm font-medium text-stone-600">Weight</span>
+              <select value={exercise.load} onChange={(e) => update.mutate({ id: exercise.id, patch: { load: e.target.value as Load } })}
+                className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2">
+                {Object.entries(LOAD_NAMES).filter(([l]) => l !== "none" || exercise.load === "none").map(([l, label]) => (
+                  <option key={l} value={l}>{label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium text-stone-600">Counted in</span>
+              <select value={exercise.measure} onChange={(e) => update.mutate({ id: exercise.id, patch: { measure: e.target.value as "reps" | "seconds" } })}
+                className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2">
+                <option value="reps">Reps</option>
+                <option value="seconds">Seconds (holds)</option>
+              </select>
+            </label>
+          </>
+        )}
         {update.error && <p className="text-sm text-red-600">{update.error.message}</p>}
         <button disabled={update.isPending} className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white">Save</button>
       </form>
