@@ -120,7 +120,7 @@ export function ExercisePage({ exerciseId, onClose }: { exerciseId: string; onCl
                         <div className="text-sm text-stone-600">
                           {work.length > 0 && summarizeSets(work, exercise.load)}
                           {(s.entry.problems ?? []).length > 0 && s.entry.problems!.map((p) => p.grade).join(", ")}
-                          {s.entry.distanceMi ? `${s.entry.distanceMi} mi` : ""}
+                          {s.entry.distanceMi ? `${s.entry.distanceEstimated ? "~" : ""}${s.entry.distanceMi} mi` : ""}
                         </div>
                         {drop.length > 0 && <div className="mt-1"><Ladder sets={drop} /></div>}
                       </div>
@@ -177,9 +177,9 @@ function ProgressionStyle({ exercise, style }: { exercise: Exercise; style: "hea
         {STYLES.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={style === s.id} disabled={update.isPending}
             onClick={() => style !== s.id && set(s.id)}
-            className={`rounded-lg px-2 py-2 text-center ${style === s.id ? "bg-white shadow-sm" : "text-stone-600"}`}>
+            className={`rounded-lg px-2 py-2 text-center ${style === s.id ? "bg-blue-50 text-blue-900 ring-1 ring-blue-600" : "text-stone-600"}`}>
             <span className="block font-semibold">{s.label}</span>
-            <span className="block text-xs text-stone-500">{s.ladder}</span>
+            <span className={`block text-xs ${style === s.id ? "text-blue-700" : "text-stone-500"}`}>{s.ladder}</span>
           </button>
         ))}
       </div>

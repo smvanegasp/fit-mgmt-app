@@ -24,6 +24,17 @@ Sergio merges.
 | 6c | `stage-6c-domain` | ACM for `gym.sergiovanegas.com`; Sergio adds 2 CNAMEs at Hostinger. | Site loads on the domain |
 | 7 | (no branch: data only) | `import_whatsapp.py --profile gym --table fit --space main`: dry run, then real. Verify counts and dates; guests see the history. PITR on before writing. | Sergio checks Progress on their phone |
 
+## Stage 19b: in-app feedback (`stage-19b-feedback`, 4 notes from Sergio, 2026-12-23 and 12-24)
+
+| Item | Done |
+|---|---|
+| A ride's minutes should move in steps of 5 or 1, with a switch like the weight's. | A `±1 \| ±5` pill under the Time stepper of every ride, run and walk (`StepPill`, shared with the weight step switch). It starts on 5 and isn't saved. |
+| Some bikes don't measure distance: estimate it from the minutes and earlier rides, as an option. | When the distance is 0 and there's a time, "No distance on this bike? Estimate it" fills in minutes × the usual pace (`milesPerMinute` in `lib/kinds.ts`: the median over the last 10 rides with distance and time, estimated ones left out) and marks it `distanceEstimated`. It reads "Estimated from your rides", follows the time while estimated, and gives way to a distance typed in or read from the screenshot. Shown as "~9.1 mi" in History and on the exercise page. |
+| Every workout should end with one cool-down and stretching exercise, timed only. | `cool-down` in the catalog ("Cool-down & stretch", group `warmup` like the warm-up: a stage, not an exercise). It is added last to every workout and stays last when exercises are added. Its clock starts by itself once the last exercise is done (`markDone` stamps the entry's `startedAt`), or from "Start the cool-down" when opened early. If it's still running at Finish, it ends at the finish time (server-side). An untouched one is dropped like any exercise not done. It never names a workout and isn't counted as one of the day's exercises (`STAGES` in `labels.py` and `lib/plan.ts`). |
+| The picked "Aiming for" option is hard to see. | The picked option is light red with a red outline (`bg-blue-50 ring-blue-600`, the accent tokens), on the exercise page and when creating an exercise. |
+
+Checked: backend 139 tests (cool-down finish, labels), frontend 114 tests (`plan.test.ts` cool-down, `kinds.test.ts` pace), build. Playwright in sample demos: a Pull workout from Start (the cool-down last in Up next, an added exercise placed before it, its clock starting after the last Done, saved with minutes), a ride (±5 steps, the estimate 9.1 mi at 30 min following the time to 7.6 mi at 25), "Aiming for" on Bench press. Screenshots: 390x844 dark and light, 820x1180. Not tested: the 1440x900 Train view (the script landed on Progress), Sergio's phone, a running cool-down at Finish in the browser (covered by a backend test).
+
 ## Stage 19a: in-app feedback (`stage-19a-feedback`, 3 notes from Sergio, 2026-12-16 to 12-18)
 
 | Item | Done |

@@ -6,7 +6,7 @@ import { GROUP_NAMES } from "../components/ExercisePicker";
 import { useScreens } from "../components/Screens";
 import { WorkoutCard } from "../components/WorkoutCard";
 import { useExercises, useWorkouts } from "../hooks";
-import { WARM_UP } from "../lib/plan";
+import { STAGES } from "../lib/plan";
 import { CUSTOM } from "../lib/progress";
 import { fuzzyMatch } from "../lib/search";
 import { dayType } from "../lib/sets";
@@ -128,7 +128,7 @@ function Exercises() {
   // every workout, not an exercise (Sergio, 2026-11-23).
   const groups = useMemo(() => {
     const list = (exercises.data ?? []).filter(
-      (e) => e.id !== WARM_UP && (e.timesDone > 0 || query) && fuzzyMatch(query, e.name, ...e.aliases),
+      (e) => !STAGES.has(e.id) && (e.timesDone > 0 || query) && fuzzyMatch(query, e.name, ...e.aliases),
     );
     const byName = new Map<string, Exercise[]>();
     for (const g of ORDER) {

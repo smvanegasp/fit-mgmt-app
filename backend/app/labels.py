@@ -14,6 +14,8 @@ GROUPS = {
     "Pull": {"chin-ups", "pull-ups", "muscle-up-complex", "wide-pull-ups", "close-pull-ups", "french-chin-ups"} | FRONT_LEVER,
 }
 CARDIO = {"treadmill", "peloton-run", "peloton-ride", "walk"}
+# The timed stages every workout starts and ends with: never an exercise of the day.
+STAGES = {"warm-up", "cool-down"}
 
 
 # Old day names and the day type they belong to now (2026-10-30: front lever and climbing are pull
@@ -71,7 +73,7 @@ def session_label(entries: list[tuple[str, int]], names: dict[str, str], legs_da
         parts.append("Climb")
     if CARDIO & set(ids):
         parts.append("Cardio" if legs_day else "Run")
-    named = [i for i in ids if i != "warm-up"]
+    named = [i for i in ids if i not in STAGES]
     if not parts and named:
         parts.append(names.get(named[0], "Workout"))
     return " + ".join(parts) or "Workout"

@@ -18,7 +18,7 @@ Group = Literal["push", "pull", "legs", "posterior", "core", "skill", "cardio", 
 #   bodyweight - no weight
 #   none      - not a set-based exercise (runs, climbing)
 Load = Literal["barbell", "dumbbell", "machine", "added", "bodyweight", "none"]
-# "time": only how long it took (the warm-up), kept in the entry's `minutes`.
+# "time": only how long it took (the warm-up, the cool-down), kept in the entry's `minutes`.
 Measure = Literal["reps", "seconds", "run", "climb", "time"]
 
 
@@ -123,6 +123,9 @@ EXERCISES: tuple[CatalogExercise, ...] = (
     # Every workout starts with it, timed (Sergio, 2026-11-05).
     # A stage of every workout, not cardio (Sergio, 2026-11-23).
     CatalogExercise("warm-up", "Warm-up", "warmup", "none", measure="time", aliases=("warmup",)),
+    # Every workout ends with it: cool-down and stretching, timed (Sergio, 2026-12-23).
+    CatalogExercise("cool-down", "Cool-down & stretch", "warmup", "none", measure="time",
+                    aliases=("cooldown", "cool down", "stretching")),
     # Cardio (once a week from 2026-10-30: a Peloton run or a walk)
     CatalogExercise("peloton-run", "Peloton run", "cardio", "none", measure="run",
                     aliases=("peloton", "peloton run", "run")),

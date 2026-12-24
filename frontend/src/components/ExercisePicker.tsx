@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 
 import type { Exercise, Group, Load } from "../api";
 import { useCreateExercise, useExercises, useSessionTypes, useWorkouts } from "../hooks";
-import { WARM_UP, usualFor } from "../lib/plan";
+import { STAGES, usualFor } from "../lib/plan";
 import { CUSTOM } from "../lib/progress";
 import { fuzzyMatch } from "../lib/search";
 import { friendlyDate } from "../lib/time";
@@ -52,8 +52,8 @@ export function ExercisePicker({ onPick, onClose, inWorkout, plan, title = "Add 
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
 
-  // Not the warm-up: every workout starts with it; it isn't an exercise to add (Sergio, 2026-11-23).
-  const all = useMemo(() => (exercises.data ?? []).filter((e) => e.id !== WARM_UP), [exercises.data]);
+  // Not the warm-up or cool-down: every workout starts and ends with them; they aren't exercises to add (Sergio, 2026-11-23).
+  const all = useMemo(() => (exercises.data ?? []).filter((e) => !STAGES.has(e.id)), [exercises.data]);
   const byId = useMemo(() => new Map(all.map((e) => [e.id, e])), [all]);
   const workouts = useWorkouts(30);
   const usual = usualFor(plan, types.data ?? [], workouts.data ?? []);
@@ -210,9 +210,9 @@ function CreateExercise({ name: initial, group: initialGroup, onCreated, onCance
         <div role="radiogroup" aria-label="Aiming for" className="mt-1 grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1">
           {([["heavy", "Heavy", "3x2 → 5x5"], ["reps", "Reps", "3x6 → 3x10"]] as const).map(([id, label, ladder]) => (
             <button key={id} type="button" role="radio" aria-checked={progression === id} onClick={() => setAim(id)}
-              className={`rounded-lg px-2 py-2 text-center ${progression === id ? "bg-white shadow-sm" : "text-stone-600"}`}>
+              className={`rounded-lg px-2 py-2 text-center ${progression === id ? "bg-blue-50 text-blue-900 ring-1 ring-blue-600" : "text-stone-600"}`}>
               <span className="block font-semibold">{label}</span>
-              <span className="block text-xs text-stone-500">{ladder}</span>
+              <span className={`block text-xs ${progression === id ? "text-blue-700" : "text-stone-500"}`}>{ladder}</span>
             </button>
           ))}
         </div>

@@ -92,7 +92,11 @@ class Entry(BaseModel):
     problems: list[Problem] = Field(default_factory=list, max_length=60)
     segments: list[Segment] = Field(default_factory=list, max_length=60)
     distanceMi: float | None = Field(None, ge=0, le=200)
+    # The bike didn't measure it: worked out from the minutes and earlier rides (Sergio, 2026-12-24).
+    distanceEstimated: bool | None = None
     minutes: float | None = Field(None, ge=0, le=1000)
+    # When a timed stage began (the cool-down starts when the last exercise is done), local time.
+    startedAt: str | None = Field(None, max_length=25)
     peloton: Peloton | None = None
     # Marked done during the workout (it folds away); dropped when the workout is saved.
     done: bool | None = None

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DayPlan, SessionType, WeekPlan } from "../api";
-import { cardioOptions, currentIndex, cycleView, markDone, isLogged, lastCardio, nextWeek, planEntries, startingEntries, usualFor, weekOptions } from "./plan";
+import { cardioOptions, currentIndex, cycleView, insertAt, markDone, isLogged, lastCardio, nextWeek, planEntries, startingEntries, usualFor, weekOptions } from "./plan";
 
 const types: SessionType[] = [
   { label: "Push", exercises: ["dips", "bench-press", "warm-up"], lastDate: "2026-11-09", sessions: 20 },
@@ -50,6 +50,20 @@ describe("plan", () => {
     const thenFlies = markDone(benchFirst, 3, { exerciseId: "flies", done: true });
     expect(thenFlies.map((e) => e.exerciseId)).toEqual(["warm-up", "bench", "flies", "dips"]);
   });
+
+  it("ends with the cool-down, timed from when the last exercise is done", () => {
+    const known = new Set(["warm-up", "dips", "bench-press", "cool-down"]);
+    expect(startingEntries("Push", types, [], known).map((e) => e.exerciseId)).toEqual(["warm-up", "dips", "bench-press", "cool-down"]);
+    const entries = [{ exerciseId: "warm-up", done: true }, { exerciseId: "dips" }, { exerciseId: "cool-down" }];
+    // Added exercises go before it.
+    expect(insertAt(entries)).toBe(2);
+    expect(insertAt([{ exerciseId: "dips" }])).toBe(1);
+    const done = markDone(entries, 1, { exerciseId: "dips", done: true }, "2026-12-23T19:00:00");
+    expect(done[2]).toEqual({ exerciseId: "cool-down", startedAt: "2026-12-23T19:00:00" });
+    // Not while other exercises are left.
+    const early = markDone([entries[0], entries[1], { exerciseId: "bench-press" }, entries[2]], 1, { exerciseId: "dips", done: true }, "2026-12-23T19:00:00");
+    expect(early.at(-1)).toEqual({ exerciseId: "cool-down" });
+  });
 });
 
 describe("training plans", () => {
@@ -78,8 +92,9 @@ describe("training plans", () => {
     expect(nextWeek([{ id: "A" }], "A")).toBeUndefined();
   });
 
-  it("starts with the warm-up and the plan's exercises", () => {
+  it("starts with the warm-up and the plan's exercises, and ends with the cool-down", () => {
     expect(planEntries(["dips", "nope"], new Set(["warm-up", "dips"]))).toEqual([{ exerciseId: "warm-up" }, { exerciseId: "dips" }]);
+    expect(planEntries(["dips"], new Set(["warm-up", "dips", "cool-down"])).map((e) => e.exerciseId)).toEqual(["warm-up", "dips", "cool-down"]);
   });
 });
 
