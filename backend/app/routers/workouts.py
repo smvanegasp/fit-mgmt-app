@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app import db
 from app.labels import CUSTOM, session_label
-from app.models import FinishBody, Workout, WorkoutBody
+from app.models import Entry, FinishBody, Workout, WorkoutBody
 from app.routers.exercises import all_exercises
 from app.space import current_space
 
@@ -51,6 +51,14 @@ def class_timed(body: WorkoutBody, ended: str | None) -> str:
     if (end - datetime.fromisoformat(body.startedAt)).total_seconds() >= minutes * 60:
         return body.startedAt
     return (end - timedelta(minutes=minutes)).isoformat(timespec="seconds")
+
+
+def stopped(entry: Entry, ended: str | None) -> Entry:
+    """A timed stage (the cool-down) started but never stopped: its minutes run to the finish."""
+    if not entry.startedAt or entry.minutes is not None or not ended:
+        return entry
+    seconds = (datetime.fromisoformat(ended) - datetime.fromisoformat(entry.startedAt)).total_seconds()
+    return entry.model_copy(update={"minutes": max(1, round(seconds / 60))}) if seconds > 0 else entry
 
 
 def _sk(workout_id: str) -> str:
@@ -135,6 +143,8 @@ def finish_workout(body: FinishBody, space: str = Depends(current_space)) -> Wor
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No workout in progress")
     active = WorkoutBody(**row)
+    # A cool-down still running when the workout is finished ends with it.
+    active.entries = [stopped(e, body.endedAt) for e in active.entries]
     # Exercises filled in at the start but never done don't belong in the log.
     active.entries = [e.model_copy(update={"done": None}) for e in active.entries if e.logged()]
     if not active.entries:

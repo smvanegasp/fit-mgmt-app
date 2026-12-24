@@ -14,13 +14,13 @@ from typing import Any
 
 from app import db
 from app.history import workouts
-from app.labels import day_type
+from app.labels import STAGES, day_type
 from app.models import DayPlan, Exercise, GoalDay, PlanVersion, TrainingPlans, WeekGoal, WeekPlan
 
 ROW = "SETTINGS#plans"
 VERSION = "PLANS#"  # + savedAt: every saved version, for the history and past weeks' goals
 ROTATION = ("Push", "Legs", "Pull")
-SKIP = {"warm-up"}
+SKIP = STAGES
 RECENT = 3  # sessions of a day that decide its exercises
 
 

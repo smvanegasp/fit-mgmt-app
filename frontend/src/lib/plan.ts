@@ -1,15 +1,20 @@
 import type { DayPlan, Entry, SessionType, WeekPlan, Workout } from "../api";
 import { CUSTOM } from "./progress";
 import { dayType, heavyNext } from "./sets";
+import { localIso } from "./time";
 
 export const WARM_UP = "warm-up";
+/** Every workout ends with a timed cool-down and stretch (Sergio, 2026-12-23). */
+export const COOL_DOWN = "cool-down";
+/** The timed stages a workout starts and ends with: never one of the day's exercises. */
+export const STAGES = new Set([WARM_UP, COOL_DOWN]);
 
 /**
  * The usual exercises of a day type in their usual order. On a Legs day the heavy lift goes first,
  * then the lighter one (they swap each time).
  */
 export function usualFor(plan: string | undefined, types: SessionType[], workouts: Pick<Workout, "date" | "label" | "entries">[]): string[] {
-  let usual = (types.find((t) => t.label === plan)?.exercises ?? []).filter((id) => id !== WARM_UP);
+  let usual = (types.find((t) => t.label === plan)?.exercises ?? []).filter((id) => !STAGES.has(id));
   const heavy = plan === "Legs" ? heavyNext(workouts) : null;
   if (heavy) {
     const light = heavy === "squat" ? "deadlift" : "squat";
@@ -20,19 +25,19 @@ export function usualFor(plan: string | undefined, types: SessionType[], workout
 
 /**
  * What a workout starts with (Sergio, 2026-11-05): the warm-up, then the day's usual exercises,
- * filled in so there's nothing to pick. The ones not done are dropped when it's saved.
+ * filled in so there's nothing to pick, and the cool-down last. The ones not done are dropped when it's saved.
  */
 export function startingEntries(plan: string | undefined, types: SessionType[], workouts: Pick<Workout, "date" | "label" | "entries">[], known: Set<string>, cardio?: string): Entry[] {
   // A Cardio day is one activity, picked at the start (Sergio, 2026-11-17: a ride, or a walk, not all).
   const day = plan === "Cardio" ? (cardio ? [cardio] : []) : usualFor(plan, types, workouts);
-  const ids = [WARM_UP, ...day].filter((id) => known.has(id));
+  const ids = [WARM_UP, ...day, COOL_DOWN].filter((id) => known.has(id));
   return ids.map((exerciseId) => ({ exerciseId }));
 }
 
 /** The cardio choices for a Cardio day: its usual exercises that are cardio (ride, run, walk...). */
 export function cardioOptions(types: SessionType[], cardioIds: Set<string>): string[] {
   const usual = types.find((t) => t.label === "Cardio")?.exercises ?? [];
-  return usual.filter((id) => id !== WARM_UP && cardioIds.has(id));
+  return usual.filter((id) => !STAGES.has(id) && cardioIds.has(id));
 }
 
 /** The cardio done most recently (to preselect it), among the options. */
@@ -62,9 +67,20 @@ export function currentIndex(entries: Entry[]): number {
  * Entry i marked done: it moves right after the ones already done, so the done exercises (and the
  * saved workout) read in the order they were finished (Sergio, 2026-12-18). The rest keep their order.
  */
-export function markDone(entries: Entry[], i: number, next: Entry): Entry[] {
+export function markDone(entries: Entry[], i: number, next: Entry, now = localIso()): Entry[] {
   const others = entries.filter((_, j) => j !== i);
-  return [...others.filter((e) => e.done), next, ...others.filter((e) => !e.done)];
+  const out = [...others.filter((e) => e.done), next, ...others.filter((e) => !e.done)];
+  // The cool-down's turn: its clock starts now, like the warm-up's starts with the workout.
+  const current = currentIndex(out);
+  const up = out[current];
+  if (up?.exerciseId === COOL_DOWN && !up.startedAt && up.minutes === undefined) out[current] = { ...up, startedAt: now };
+  return out;
+}
+
+/** Where an exercise added during the workout goes: before the cool-down when it's still last. */
+export function insertAt(entries: Entry[]): number {
+  const last = entries.at(-1);
+  return last?.exerciseId === COOL_DOWN && !last.done ? entries.length - 1 : entries.length;
 }
 
 export interface DayOption {
@@ -103,9 +119,9 @@ export function nextWeek<T extends { id: string }>(weeks: T[], id: string | null
   return weeks.length > 1 ? weeks[(i + 1) % weeks.length] : undefined;
 }
 
-/** A planned day's starting entries: the warm-up, then the plan's exercises (the ones that exist). */
+/** A planned day's starting entries: the warm-up, the plan's exercises (the ones that exist), the cool-down. */
 export function planEntries(exercises: string[], known: Set<string>): Entry[] {
-  return [WARM_UP, ...exercises.filter((id) => id !== WARM_UP)].filter((id) => known.has(id)).map((exerciseId) => ({ exerciseId }));
+  return [WARM_UP, ...exercises.filter((id) => !STAGES.has(id)), COOL_DOWN].filter((id) => known.has(id)).map((exerciseId) => ({ exerciseId }));
 }
 
 /**

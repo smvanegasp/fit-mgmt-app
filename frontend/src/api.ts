@@ -88,7 +88,11 @@ export interface Entry {
   problems?: Problem[];
   segments?: Segment[];
   distanceMi?: number;
+  /** The bike didn't measure the distance: worked out from the minutes and earlier rides. */
+  distanceEstimated?: boolean;
   minutes?: number;
+  /** When a timed stage began (the cool-down starts when the last exercise is done), local time. */
+  startedAt?: string;
   /** A Peloton class read from the screenshot in photos. */
   peloton?: Peloton;
   /** Marked done during the workout (it folds away); dropped when it's saved. */

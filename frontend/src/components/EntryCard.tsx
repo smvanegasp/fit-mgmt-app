@@ -1,12 +1,13 @@
-import { ArrowsDownUp, CaretDown, CaretRight, Check, CircleNotch, Images, Lightbulb, NotePencil, Trash, X } from "@phosphor-icons/react";
+import { ArrowsDownUp, CaretDown, CaretRight, Check, CircleNotch, Images, Lightbulb, NotePencil, Play, Trash, X } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { api, type CueSection, type Entry, type Exercise, type Note, type Photo, type Problem, type Role, type Scheme, type SetData, type Streak, type WeightUnit } from "../api";
-import { useAddNote, useExerciseSummary, useUpdateExercise, useUpdateNote } from "../hooks";
+import { useAddNote, useExerciseHistory, useExerciseSummary, useUpdateExercise, useUpdateNote } from "../hooks";
 import { congratsFor, convertSet, goUpText, ladderWeights, nextSet, reachesTarget, schemeText, summarizeSets, weightIn, weightText, withWeight, type Congrats } from "../lib/sets";
 import { clearDraft, loadDraft, saveDraft } from "../lib/drafts";
-import { pelotonStats } from "../lib/kinds";
+import { estimateMiles, milesPerMinute, pelotonStats } from "../lib/kinds";
+import { COOL_DOWN } from "../lib/plan";
 import { formatDuration } from "../lib/duration";
 import { friendlyDate, localIso, secondsBetween } from "../lib/time";
 import { BottomSheet } from "./BottomSheet";
@@ -31,7 +32,7 @@ interface Props {
   onRemove: () => void;
   /** A set was logged ("Set 2 · Weighted dips"): starts a new lap. */
   onSetLogged: (label: string) => void;
-  /** The workout's start, for the warm-up's running time. */
+  /** The workout's start, for the warm-up's running time (the cool-down keeps its own). */
   startedAt?: string;
   /** The workout in progress: offer "Done" to fold the exercise away. */
   focus?: boolean;
@@ -51,7 +52,7 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
     return (
       <article className="rounded-2xl border border-stone-200 bg-white p-4">
         <h2 className="text-lg leading-tight font-semibold">{exercise.name}</h2>
-        <WarmUpLog entry={entry} startedAt={startedAt} onChange={onChange} onSetLogged={onSetLogged} focus={focus} />
+        <TimedLog entry={entry} startedAt={startedAt} onChange={onChange} onSetLogged={onSetLogged} focus={focus} />
       </article>
     );
   }
@@ -92,7 +93,7 @@ export function EntryCard({ entry, exercise, excludeWorkoutId, role, draftKey, o
       {exercise.measure === "climb" ? (
         <ClimbLog entry={entry} onChange={onChange} />
       ) : exercise.measure === "run" ? (
-        <RunLog entry={entry} exercise={exercise} onChange={onChange} />
+        <RunLog entry={entry} exercise={exercise} excludeWorkoutId={excludeWorkoutId} onChange={onChange} />
       ) : (
         <SetLog entry={entry} exercise={exercise} unit={entry.unit ?? defaultUnit ?? "lb"} draftKey={draftKey} lastSets={last?.entry.sets} bestDrop={summary.data?.bestDrop} target={streak?.scheme}
           onChange={onChange} onSetLogged={onSetLogged}
@@ -143,33 +144,45 @@ function DoneButton({ name, onDone }: { name: string; onDone: () => void }) {
 }
 
 /**
- * The warm-up (Sergio, 2026-11-05: every workout starts with one, and its time counts): its time
- * runs from the start of the workout until "Done warming up", then it can be adjusted.
+ * The warm-up and the cool-down, timed. The warm-up (Sergio, 2026-11-05: every workout starts with
+ * one, and its time counts) runs from the start of the workout; the cool-down and stretch (2026-12-23:
+ * every workout ends with one) from when the last exercise was done, or from "Start" when opened
+ * early. Either can be adjusted once stopped.
  */
-function WarmUpLog({ entry, startedAt, onChange, onSetLogged, focus }: {
+function TimedLog({ entry, startedAt, onChange, onSetLogged, focus }: {
   entry: Entry; startedAt?: string; onChange: (e: Entry) => void; onSetLogged: (label: string) => void; focus?: boolean;
 }) {
   const [, tick] = useState(0);
-  const running = entry.minutes === undefined && startedAt !== undefined;
+  const cool = entry.exerciseId === COOL_DOWN;
+  const from = cool ? entry.startedAt : startedAt;
+  const running = entry.minutes === undefined && from !== undefined;
   useEffect(() => {
     if (!running) return;
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [running]);
 
+  if (cool && focus && from === undefined && entry.minutes === undefined) {
+    return (
+      <button type="button" onClick={() => onChange({ ...entry, startedAt: localIso() })}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-lg font-semibold text-white">
+        <Play size={22} weight="fill" aria-hidden /> Start the cool-down
+      </button>
+    );
+  }
   if (running) {
-    const seconds = secondsBetween(startedAt);
+    const seconds = secondsBetween(from);
     return (
       <div className="mt-2">
         <p className="font-display text-5xl font-semibold tabular-nums">{formatDuration(seconds)}</p>
-        <p className="text-sm text-stone-500">Take your time: it counts.</p>
+        <p className="text-sm text-stone-500">{cool ? "Stretch it out: it counts." : "Take your time: it counts."}</p>
         <button type="button"
           onClick={() => {
             onChange({ ...entry, minutes: Math.max(1, Math.round(seconds / 60)), ...(focus ? { done: true } : {}) });
-            onSetLogged("Warm-up");
+            onSetLogged(cool ? "Cool-down" : "Warm-up");
           }}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-lg font-semibold text-white">
-          <Check size={22} weight="bold" aria-hidden /> Done warming up
+          <Check size={22} weight="bold" aria-hidden /> {cool ? "Done cooling down" : "Done warming up"}
         </button>
       </div>
     );
@@ -178,7 +191,7 @@ function WarmUpLog({ entry, startedAt, onChange, onSetLogged, focus }: {
     <div className="mt-3 space-y-3">
       <Stepper layout="row" label="Time" unit="minutes" value={Math.round(entry.minutes ?? 0)} step={1}
         onChange={(m) => onChange({ ...entry, minutes: m })} />
-      {focus && !entry.done && <DoneButton name="the warm-up" onDone={() => onChange({ ...entry, done: true })} />}
+      {focus && !entry.done && <DoneButton name={cool ? "the cool-down" : "the warm-up"} onDone={() => onChange({ ...entry, done: true })} />}
     </div>
   );
 }
@@ -278,14 +291,21 @@ const KG_STEPS = [1, 2.5];
 function StepSwitch({ exercise, unit, step, onStep }: { exercise: Exercise; unit: WeightUnit; step: number; onStep: (step: number) => void }) {
   const update = useUpdateExercise();
   return (
-    <div role="radiogroup" aria-label={`Weight step in ${unit}`} className="mt-1 flex rounded-full bg-stone-100 p-0.5">
-      {(unit === "kg" ? KG_STEPS : [2.5, 5]).map((s) => (
+    <StepPill label={`Weight step in ${unit}`} unit={unit} steps={unit === "kg" ? KG_STEPS : [2.5, 5]} step={step}
+      onStep={(s) => {
+        onStep(s);
+        if (unit === "lb") update.mutate({ id: exercise.id, patch: { stepLb: s } });
+      }} />
+  );
+}
+
+/** A small "±a | ±b" switch under a stepper's number: how much − and + change it. */
+function StepPill({ label, unit, steps, step, onStep }: { label: string; unit: string; steps: number[]; step: number; onStep: (step: number) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="mt-1 flex rounded-full bg-stone-100 p-0.5">
+      {steps.map((s) => (
         <button key={s} type="button" role="radio" aria-checked={step === s} aria-label={`Steps of ${s} ${unit}`}
-          onClick={() => {
-            if (step === s) return;
-            onStep(s);
-            if (unit === "lb") update.mutate({ id: exercise.id, patch: { stepLb: s } });
-          }}
+          onClick={() => step !== s && onStep(s)}
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${step === s ? "bg-blue-600 text-[#f6f1e7]" : "text-stone-500"}`}>
           ±{s}
         </button>
@@ -586,15 +606,40 @@ function ClimbLog({ entry, onChange }: { entry: Entry; onChange: (e: Entry) => v
   );
 }
 
-function RunLog({ entry, exercise, onChange }: { entry: Entry; exercise: Exercise; onChange: (e: Entry) => void }) {
+function RunLog({ entry, exercise, excludeWorkoutId, onChange }: {
+  entry: Entry; exercise: Exercise; excludeWorkoutId?: string; onChange: (e: Entry) => void;
+}) {
   const segments = entry.segments ?? [];
   const minutes = entry.minutes ?? segments.reduce((sum, s) => sum + s.minutes, 0);
+  // Classes run 20, 30, 45 min: steps of 5, or 1 for the odd length (Sergio, 2026-12-24).
+  const [timeStep, setTimeStep] = useState(5);
+  const history = useExerciseHistory(exercise.id);
+  const pace = history.data ? milesPerMinute(history.data.sessions, excludeWorkoutId) : undefined;
+  // Some bikes don't measure distance (Sergio, 2026-12-24): offered, never filled in on its own.
+  const canEstimate = !entry.distanceMi && minutes > 0 && pace !== undefined;
+
+  function setMinutes(m: number) {
+    // An estimated distance follows the time.
+    onChange({ ...entry, minutes: m, ...(entry.distanceEstimated && pace !== undefined ? { distanceMi: estimateMiles(m, pace) } : {}) });
+  }
+
   return (
     <div className="mt-3 space-y-2 rounded-xl border border-stone-200 p-3">
       <Stepper layout="row" label="Distance" unit="miles" value={entry.distanceMi ?? 0} step={0.25} typeable
-        onChange={(distanceMi) => onChange({ ...entry, distanceMi })} />
-      <Stepper layout="row" label="Time" unit="minutes" value={Math.round(minutes)} step={1}
-        onChange={(m) => onChange({ ...entry, minutes: m })} />
+        onChange={(distanceMi) => onChange({ ...entry, distanceMi, distanceEstimated: undefined })} />
+      {entry.distanceEstimated ? (
+        <p className="flex items-center gap-1 text-sm text-stone-500">
+          Estimated from your rides
+          <InfoTip title="Estimated distance">Your usual pace on earlier rides times these minutes. Change the miles to replace it.</InfoTip>
+        </p>
+      ) : canEstimate && (
+        <button type="button" onClick={() => onChange({ ...entry, distanceMi: estimateMiles(minutes, pace!), distanceEstimated: true })}
+          className="text-sm font-medium text-blue-700 underline">
+          No distance on this bike? Estimate it
+        </button>
+      )}
+      <Stepper layout="row" label="Time" unit="minutes" value={Math.round(minutes)} step={timeStep} onChange={setMinutes}
+        below={<StepPill label="Time step" unit="minutes" steps={[1, 5]} step={timeStep} onStep={setTimeStep} />} />
       {exercise.id.startsWith("peloton") && <PelotonScreenshot entry={entry} onChange={onChange} />}
     </div>
   );
@@ -625,7 +670,9 @@ function PelotonScreenshot({ entry, onChange }: { entry: Entry; onChange: (e: En
       latest.current.onChange({
         ...now,
         peloton: read,
-        distanceMi: now.distanceMi || read.distanceMi,
+        // A distance on the screen beats an estimate.
+        ...(read.distanceMi && (!now.distanceMi || now.distanceEstimated)
+          ? { distanceMi: read.distanceMi, distanceEstimated: undefined } : {}),
         minutes: now.minutes || read.minutes,
       });
     } catch (e) {

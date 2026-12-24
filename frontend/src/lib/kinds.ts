@@ -50,3 +50,24 @@ export function pelotonStats(p: Peloton): { label: string; value: string }[] {
 export function pelotonText(p: Peloton): string {
   return [p.title, p.instructor, p.outputKj !== undefined && `${p.outputKj} kJ`].filter(Boolean).join(" · ");
 }
+
+/**
+ * A ride's usual pace, in miles a minute (Sergio, 2026-12-24: some bikes don't measure distance):
+ * the median over its last 10 sessions with both distance and time, estimated ones left out.
+ * Sessions come newest first; undefined when there are none.
+ */
+export function milesPerMinute(sessions: Pick<ExerciseSession, "workoutId" | "entry">[], exclude?: string): number | undefined {
+  const paces = sessions
+    .filter((s) => s.workoutId !== exclude && !s.entry.distanceEstimated && s.entry.distanceMi && s.entry.minutes)
+    .slice(0, 10)
+    .map((s) => s.entry.distanceMi! / s.entry.minutes!)
+    .sort((a, b) => a - b);
+  if (paces.length === 0) return undefined;
+  const mid = Math.floor(paces.length / 2);
+  return paces.length % 2 ? paces[mid] : (paces[mid - 1] + paces[mid]) / 2;
+}
+
+/** The distance estimated for a ride of these minutes, to a tenth of a mile. */
+export function estimateMiles(minutes: number, pace: number): number {
+  return Math.round(minutes * pace * 10) / 10;
+}

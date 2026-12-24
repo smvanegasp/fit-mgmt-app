@@ -60,6 +60,24 @@ def test_finishing_drops_the_filled_in_exercises_never_done(client: TestClient) 
     assert client.post("/api/active/finish", json={"endedAt": "2026-11-19T18:30:00"}).status_code == 400
 
 
+def test_the_cool_down_ends_with_the_workout(client: TestClient) -> None:
+    """Every workout ends with a timed cool-down (Sergio, 2026-12-23): one still running when the
+    workout is finished takes its minutes up to the finish; one never started is dropped."""
+    client.post("/api/active", json={"startedAt": "2026-12-23T18:00:00", "plan": "Push"})
+    client.put("/api/active", json={"startedAt": "2026-12-23T18:00:00", "plan": "Push", "entries": [
+        {"exerciseId": "dips", "sets": [{"reps": 4, "weightLb": 115}], "done": True},
+        {"exerciseId": "cool-down", "startedAt": "2026-12-23T19:00:00"},
+    ]})
+    workout = client.post("/api/active/finish", json={"endedAt": "2026-12-23T19:12:20"}).json()
+    assert workout["entries"][1]["exerciseId"] == "cool-down" and workout["entries"][1]["minutes"] == 12
+    assert workout["label"] == "Push"
+    client.post("/api/active", json={"startedAt": "2026-12-24T18:00:00"})
+    client.put("/api/active", json={"startedAt": "2026-12-24T18:00:00", "entries": [
+        {"exerciseId": "dips", "sets": [{"reps": 4}]}, {"exerciseId": "cool-down"}]})
+    workout = client.post("/api/active/finish", json={"endedAt": "2026-12-24T19:00:00"}).json()
+    assert [e["exerciseId"] for e in workout["entries"]] == ["dips"]
+
+
 def test_a_custom_workout_keeps_its_name(client: TestClient) -> None:
     """A hotel-gym workout (Sergio, 2026-11-27): "Custom", whatever was trained, and editing one into
     or out of Custom renames it."""

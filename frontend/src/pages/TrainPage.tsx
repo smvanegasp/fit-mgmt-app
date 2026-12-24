@@ -146,7 +146,7 @@ function Idle({ onOpen }: { onOpen: (w: Workout) => void }) {
   const today = localIso().slice(0, 10);
   const plans = usePlans(today);
   const [editing, setEditing] = useState(false);
-  const cardioIds = new Set((exercises.data ?? []).filter((e) => e.group === "cardio" && e.id !== "warm-up").map((e) => e.id));
+  const cardioIds = new Set((exercises.data ?? []).filter((e) => e.group === "cardio").map((e) => e.id));
   // The plan as one cycle of days (Sergio, 2026-11-23): the last two workouts and the next four days
   // from where they are, whatever the calendar week. "Other days" shows the rest of the cycle.
   const weeks = plans.data?.weeks ?? [];

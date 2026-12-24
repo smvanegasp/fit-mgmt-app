@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Entry, ExerciseSession } from "../api";
-import { climbing, dropLadders, pelotonStats, pelotonText } from "./kinds";
+import { climbing, dropLadders, estimateMiles, milesPerMinute, pelotonStats, pelotonText } from "./kinds";
 
 const session = (date: string, entry: Partial<Entry>): ExerciseSession => ({
   workoutId: date, date, label: "Push", entry: { exerciseId: "x", ...entry },
@@ -41,5 +41,17 @@ describe("Peloton", () => {
       { label: "Output", value: "526 kJ" }, { label: "Distance", value: "18.51 mi" }, { label: "Cadence", value: "78 rpm" },
     ]);
     expect(pelotonText({})).toBe("");
+  });
+});
+
+describe("milesPerMinute", () => {
+  const ride = (workoutId: string, distanceMi?: number, minutes?: number, distanceEstimated?: boolean) =>
+    ({ workoutId, entry: { exerciseId: "peloton-ride", distanceMi, minutes, distanceEstimated } });
+  it("is the median pace of the rides with distance and time, estimated ones left out", () => {
+    const sessions = [ride("a", 10, 30), ride("b", 6, 20), ride("c", 99, 30, true), ride("d", undefined, 30), ride("e", 12, 30)];
+    expect(milesPerMinute(sessions)).toBeCloseTo(1 / 3);
+    expect(milesPerMinute(sessions, "a")).toBeCloseTo((0.3 + 0.4) / 2);
+    expect(milesPerMinute([ride("d", undefined, 30)])).toBeUndefined();
+    expect(estimateMiles(45, 1 / 3)).toBe(15);
   });
 });

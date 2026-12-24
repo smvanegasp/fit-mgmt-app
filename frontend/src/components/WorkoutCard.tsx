@@ -14,7 +14,7 @@ export function highlight(entry: Entry, exercise: Exercise | undefined): string 
   }
   if (entry.distanceMi || entry.peloton?.outputKj !== undefined) {
     // "Peloton ride 18.51 mi · 526 kJ"
-    const parts = [entry.distanceMi && `${entry.distanceMi} mi`, entry.peloton?.outputKj !== undefined && `${entry.peloton.outputKj} kJ`];
+    const parts = [entry.distanceMi && `${entry.distanceEstimated ? "~" : ""}${entry.distanceMi} mi`, entry.peloton?.outputKj !== undefined && `${entry.peloton.outputKj} kJ`];
     return `${exercise.name} ${parts.filter(Boolean).join(" · ")}`;
   }
   const sets = (entry.sets ?? []).filter((s) => !s.drop);

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { Entry, Exercise, WorkoutBody } from "../api";
 import { useExercises } from "../hooks";
-import { currentIndex, markDone } from "../lib/plan";
+import { currentIndex, insertAt, markDone } from "../lib/plan";
 import { summarizeSets } from "../lib/sets";
 import { EntryCard } from "./EntryCard";
 import { ExercisePicker } from "./ExercisePicker";
@@ -44,14 +44,16 @@ export function WorkoutEditor({ body, onChange, workoutId, onSetLogged, focus = 
 
   function add(exercise: Exercise) {
     setPicking(false);
-    setEntries([...entries, { exerciseId: exercise.id }]);
+    // Before the cool-down, which stays last.
+    const at = insertAt(entries);
+    setEntries([...entries.slice(0, at), { exerciseId: exercise.id }, ...entries.slice(at)]);
     if (focus) {
-      setPicked(entries.length); // picked to do now
+      setPicked(at); // picked to do now
       showCurrent();
     } else {
       // Bring the new card into view once it renders (in a page's own scroll area too).
       requestAnimationFrame(() => requestAnimationFrame(() =>
-        [...document.querySelectorAll("[data-entry]")].at(-1)?.scrollIntoView({ behavior: "smooth", block: "start" })));
+        [...document.querySelectorAll("[data-entry]")][at]?.scrollIntoView({ behavior: "smooth", block: "start" })));
     }
   }
 

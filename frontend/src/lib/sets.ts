@@ -238,11 +238,11 @@ export function dayType(label: string): string {
 
 /**
  * A workout's name everywhere it's shown (Sergio, 2026-11-11: the stored names were inconsistent):
- * its day type and the first exercise done, "Legs · Deadlift". The warm-up doesn't count.
+ * its day type and the first exercise done, "Legs · Deadlift". The warm-up and cool-down don't count.
  */
 export function workoutTitle(workout: Pick<Workout, "label" | "entries">, names: Map<string, string>): string {
   const type = dayType(workout.label || "Workout");
-  const first = (workout.entries ?? []).find((e) => e.exerciseId !== "warm-up");
+  const first = (workout.entries ?? []).find((e) => e.exerciseId !== "warm-up" && e.exerciseId !== "cool-down");
   const name = first && names.get(first.exerciseId);
   return name ? `${type} · ${name}` : type;
 }

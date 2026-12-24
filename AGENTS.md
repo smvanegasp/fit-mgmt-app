@@ -199,9 +199,10 @@ A mobile-first web app where Sergio logs their gym workouts and sees their progr
 | 18c | The year in review: full-screen stories (days and the year grid, the day-type split, lbs/sets/reps, hours, the most-done exercises, targets beaten, the streak, rides and cues), from a card on Train and on the welcome page (Sergio's year); `GET /wrap`, `GET /public/wrap` | #81 |
 | 18d | The recaps as story circles: one per year (2025, 2026 so far, ...) and one per finished quarter of this year, worked out from the log on each request (no manual step), red until watched (kept on the phone), playing one after the other; quarters compare with the one before; `GET /wraps`, `GET /public/wraps` replace `/wrap` | #82 |
 | 18e | One recap circle per year: this year's is year to date ("YTD") through the last finished quarter, so it updates itself every quarter (red again when it does) and compares with the same months the year before; no quarter circles | #83 |
-| 19a | Feedback: finished exercises listed in the order they were finished (the saved workout too); the Edit exercise sheet changes the weight type and reps / seconds (walking lunges are dumbbells now); a lbs / kg switch per exercise while training | (open) |
+| 19a | Feedback: finished exercises listed in the order they were finished (the saved workout too); the Edit exercise sheet changes the weight type and reps / seconds (walking lunges are dumbbells now); a lbs / kg switch per exercise while training | #84 |
+| 19b | Feedback: a ±1 / ±5 time step on rides and runs; an estimated distance for bikes that don't measure it (from earlier rides' pace, marked "~"); a timed cool-down and stretch ending every workout (its clock starts after the last exercise); the picked "Aiming for" in light red | (open) |
 
-**Where things stand (2026-12-18):** PRs up to #83 are merged and live; stage 19a (three in-app feedback notes) is the open PR. The notes below on stage 10a are kept for context.
+**Where things stand (2026-12-24):** PRs up to #84 are merged and live; stage 19b (four in-app feedback notes) is the open PR. The notes below on stage 10a are kept for context.
 **Earlier (2026-11-18):** everything was merged and live (PRs up to #38).
 Stage 10a brought Sergio's Lovable redesign ("Iron & Ember", #32) and the streak card on Train, then
 same-day follow-ups from their phone: the iPhone Home Screen fix (#33: the film grain sat over
@@ -331,7 +332,7 @@ frontend/
   theirs (Squat, Deadlift, Front lever, Climb, Run) and map to today's types via `day_type`.
 - `pk = SPACE#main` is Sergio's log; `SPACE#sb-<unixExpiry>-<hex>` is a guest sandbox (stage 5a;
   rows carry `ttl`).
-- **`EXERCISE#<id>`**: `name` (English), `group` (push, pull, legs, core, cardio, climbing, custom: one-offs, warmup: the warm-up only, a stage of every workout, left out of exercise lists; the old
+- **`EXERCISE#<id>`**: `name` (English), `group` (push, pull, legs, core, cardio, climbing, custom: one-offs, warmup: the warm-up and the cool-down, the stages every workout starts and ends with (`STAGES`), left out of exercise lists; the old
   `posterior` and `skill` values still exist in the type and display as Legs and Core), `load`, `measure` (reps, seconds, run, climb), `barLb`, `aliases`, `source`
   (`catalog` from `app/catalog.py`, later `app` for ones Sergio creates).
 - **`WORKOUT#<yyyy-mm-dd>#<id>`**: **one per day** (Sergio, 2026-10-30): a second session the same day
@@ -346,7 +347,7 @@ frontend/
   distanceMi?, minutes?, peloton?, done?, uncounted?}` (`peloton`: the class stats read from the screenshot in
   `photos`, see the Peloton API; `uncounted`: done lighter for a reason, like missing safety gear, stage 18b: left
   out of the target game, ladders, the top-weight chart, best set and "last time"; still a training day). A new workout starts with the `warm-up` (catalog, measure `time`:
-  only `minutes`) and the day's usual exercises filled in (stage 9b); `POST /active/finish` drops
+  only `minutes`), the day's usual exercises, and the `cool-down` last (stage 19b; same measure, its own `startedAt` stamped when the last exercise is done, ended at Finish if still running) and the day's usual exercises filled in (stage 9b); `POST /active/finish` drops
   entries with nothing logged and the `done` flag (it only folds an exercise during the workout):
   - **set** `{reps?, weightLb?, each?, seconds?, drop?, detail?}`. `weightLb` is **as written**:
     plates for `barbell` exercises (total = `weightLb + barLb`, the 45 lb bar), per hand when
@@ -377,7 +378,7 @@ frontend/
     **On a day the first lift went up** (more weight or a higher rung; stage 18b, `history.excused_days`),
     a later exercise's miss keeps its count (result `held`, a dashed ring on the ladder).
   - **problems** (bouldering) `[{grade, color?, result: sent|attempted, count?, attempts?, note?}]`;
-    **segments** (treadmill) `[{mph, minutes}]` plus `distanceMi`.
+    **segments** (treadmill) `[{mph, minutes}]` plus `distanceMi` (`distanceEstimated`: worked out from earlier rides' pace, stage 19b).
 - **`NOTE#<exerciseId>#<date>#<id>`**: the technique log. `text` (English), `original` (what
   Sergio wrote, when translated), `date` (first written),
   `lastSeen`, `sessions` (how many workouts repeat it), `section` (`setup`, `brace`, `lift`: the

@@ -27,3 +27,5 @@ def test_custom_workouts_and_the_warm_up() -> None:
     assert session_label([("squat", 5)], NAMES, kind="Custom") == "Custom"
     # The warm-up never names a workout; the first real exercise does.
     assert session_label([("warm-up", 0), ("peloton-run-x", 0)], {"peloton-run-x": "Hotel circuit"}) == "Hotel circuit"
+    # Nor does the cool-down, even alone with the warm-up.
+    assert session_label([("warm-up", 0), ("cool-down", 0)], NAMES) == "Workout"

@@ -149,7 +149,7 @@ function EntryView({ entry, exercise }: { entry: Entry; exercise?: Exercise }) {
       )}
       {(entry.distanceMi || entry.minutes || (entry.segments ?? []).length > 0) && (
         <p className="mt-2 text-sm text-stone-700">
-          {entry.distanceMi ? `${entry.distanceMi} mi` : ""}
+          {entry.distanceMi ? `${entry.distanceEstimated ? "~" : ""}${entry.distanceMi} mi` : ""}
           {entry.distanceMi && (entry.minutes || entry.segments?.length) ? " · " : ""}
           {entry.minutes
             ? `${entry.minutes} min`
